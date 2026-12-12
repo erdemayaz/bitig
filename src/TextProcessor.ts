@@ -132,9 +132,15 @@ export class TextProcessor {
     // Now pass to marked
     let html = marked.parse(protectedMd) as string;
 
-    // Restore math blocks in HTML
-    html = html.replace(/BITIGMATHBLOCK(\d+)BITIG/g, (_, id) => mathBlocks[parseInt(id, 10)]);
+    // Restore math blocks in HTML (escape &, <, > for HTML/XHTML safety)
+    html = html.replace(/BITIGMATHBLOCK(\d+)BITIG/g, (_, id) =>
+      TextProcessor.escapeHtmlInMath(mathBlocks[parseInt(id, 10)])
+    );
 
     return html;
+  }
+
+  private static escapeHtmlInMath(math: string): string {
+    return math.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 }

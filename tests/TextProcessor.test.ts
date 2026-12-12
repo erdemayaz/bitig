@@ -122,8 +122,16 @@ describe('TextProcessor', () => {
       const html = TextProcessor.parseMarkdownWithMathProtection(md);
       expect(html).toContain('$$\\sum_{i=1}^{n} x_i$$');
       expect(html).toContain('\\[\\alpha_1 + \\beta_2\\]');
-      expect(html).toContain('\\begin{align*}a_1 &= b_1 \\\\ c_2 &= d_2\\end{align*}');
+      expect(html).toContain('\\begin{align*}a_1 &amp;= b_1 \\\\ c_2 &amp;= d_2\\end{align*}');
       expect(html).not.toContain('<em>');
+    });
+
+    it('should escape <, >, and & inside restored math blocks for HTML/XHTML safety', () => {
+      const md = 'Inequality $a < b$ and $x > y$ and $$p & q$$.';
+      const html = TextProcessor.parseMarkdownWithMathProtection(md);
+      expect(html).toContain('$a &lt; b$');
+      expect(html).toContain('$x &gt; y$');
+      expect(html).toContain('$$p &amp; q$$');
     });
 
     it('should not treat math-like syntax inside inline code or fenced code blocks as math', () => {
