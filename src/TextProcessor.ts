@@ -1,4 +1,5 @@
 import { CitationCompiledRule } from './types';
+import { marked } from 'marked';
 
 export class TextProcessor {
   /**
@@ -85,5 +86,55 @@ export class TextProcessor {
       .replace(/[^\w\s-]/g, '')
       .replace(/[\s_]+/g, '-')
       .replace(/-+/g, '-');
+  }
+
+  /**
+   * Parses Markdown content into HTML using marked, while protecting LaTeX math
+   * expressions from Markdown parser syntax rules (such as underscore emphasis `_..._`).
+   * @param mdContent
+   * @returns string (HTML)
+   */
+  public static parseMarkdownWithMathProtection(mdContent: string): string {
+    if (!mdContent) return '';
+    const mathBlocks: string[] = [];
+    const codeBlocks: string[] = [];
+
+    // Protect code blocks first so math inside code blocks isn't touched
+    let protectedMd = mdContent.replace(/(```[\s\S]*?```|`[^`\n]+`)/g, (match) => {
+      const key = `BITIGCODEBLOCK${codeBlocks.length}BITIG`;
+      codeBlocks.push(match);
+      return key;
+    });
+
+    // Protect display math ($$ ... $$, \begin...\end, and \[...\])
+    protectedMd = protectedMd.replace(
+      /(\\begin\{[a-zA-Z0-9]+\*?\}[\s\S]*?\\end\{[a-zA-Z0-9]+\*?\}|\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\])/g,
+      (match) => {
+        const key = `BITIGMATHBLOCK${mathBlocks.length}BITIG`;
+        mathBlocks.push(match);
+        return key;
+      }
+    );
+
+    // Protect inline math ($...$ and \(...\))
+    protectedMd = protectedMd.replace(/((?<!\\)\$[^$\n]+\$|\\\([\s\S]*?\\\))/g, (match) => {
+      const key = `BITIGMATHBLOCK${mathBlocks.length}BITIG`;
+      mathBlocks.push(match);
+      return key;
+    });
+
+    // Restore code blocks into markdown
+    protectedMd = protectedMd.replace(
+      /BITIGCODEBLOCK(\d+)BITIG/g,
+      (_, id) => codeBlocks[parseInt(id, 10)]
+    );
+
+    // Now pass to marked
+    let html = marked.parse(protectedMd) as string;
+
+    // Restore math blocks in HTML
+    html = html.replace(/BITIGMATHBLOCK(\d+)BITIG/g, (_, id) => mathBlocks[parseInt(id, 10)]);
+
+    return html;
   }
 }
