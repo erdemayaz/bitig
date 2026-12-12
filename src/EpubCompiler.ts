@@ -332,8 +332,8 @@ ${navPoints}</navMap>
       content = TextProcessor.applyCitations(content, citationRules);
     }
 
-    // Convert Markdown → HTML
-    let bodyHtml = marked.parse(content) as string;
+    // Convert Markdown → HTML with math protection
+    let bodyHtml = TextProcessor.parseMarkdownWithMathProtection(content);
     bodyHtml = this._toXhtml(bodyHtml);
 
     const escapedTitle = this._escapeXml(chapter.title);

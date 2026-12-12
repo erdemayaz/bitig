@@ -213,8 +213,8 @@ export class BookCompiler {
       metaTags += `  <meta name="dcterms.rights" content="${this.config.copyright}">\n`;
     }
 
-    // Parse markdown body to HTML using marked (marked.parse returns string synchronously)
-    const bodyHtml = marked.parse(markdownContent) as string;
+    // Parse markdown body to HTML using marked with math protection
+    const bodyHtml = TextProcessor.parseMarkdownWithMathProtection(markdownContent);
 
     const fullHtml = `<!DOCTYPE html>
 <html lang="${this.config.language}">
