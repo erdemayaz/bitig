@@ -5,7 +5,7 @@ import { BookLinter } from '../../book-linter';
 import { BookSearcher } from '../../book-searcher';
 import { CliLocale } from '../cli-locale';
 import { CliArgs } from '../types';
-import { getConfigPath, loadConfig, parseCoords } from '../helpers';
+import { getCliLang, getConfigPath, loadConfig, parseCoords } from '../helpers';
 
 /**
  * Adds a new section configuration and folder.
@@ -13,9 +13,7 @@ import { getConfigPath, loadConfig, parseCoords } from '../helpers';
 export function handleAddSection(cliArgs: CliArgs): void {
   const sectionNum = parseInt(cliArgs.positionals[0], 10);
   if (isNaN(sectionNum)) {
-    console.error(
-      'Error: Please specify a valid section number, e.g.: bitig add:section 3 --title "My New Section"'
-    );
+    console.error(CliLocale.get('cliErrorInvalidSectionNum', 'en'));
     process.exit(1);
   }
   const title = cliArgs.title || `Section ${sectionNum}`;
@@ -26,7 +24,7 @@ export function handleAddSection(cliArgs: CliArgs): void {
     manager.addSection(sectionNum, title);
   } catch (error) {
     const err = error as Error;
-    const lang = config ? config.language : 'tr';
+    const lang = getCliLang(config);
     console.error(CliLocale.get('cliErrorFailedAddSection', lang), err.message);
     process.exit(1);
   }
@@ -38,15 +36,13 @@ export function handleAddSection(cliArgs: CliArgs): void {
 export function handleAddChapter(cliArgs: CliArgs): void {
   const target = cliArgs.positionals[0];
   if (!target) {
-    console.error(
-      'Error: Please specify target chapter coordinates, e.g.: bitig add:chapter 1.2 --title "My Chapter"'
-    );
+    console.error(CliLocale.get('cliErrorMissingChapterCoords', 'en'));
     process.exit(1);
   }
 
   const { sectionNum, chapterNum } = parseCoords(target, {
     defaultChapter: 1,
-    errorMessage: 'Error: Invalid section/chapter format. Use e.g. 1.2'
+    errorMessage: CliLocale.get('cliErrorInvalidSectionChapterFormat', 'en')
   });
 
   const title = cliArgs.title || `Chapter ${sectionNum}.${chapterNum}`;
@@ -57,7 +53,7 @@ export function handleAddChapter(cliArgs: CliArgs): void {
     manager.addChapter(sectionNum, chapterNum, title);
   } catch (error) {
     const err = error as Error;
-    const lang = config ? config.language : 'tr';
+    const lang = getCliLang(config);
     console.error(CliLocale.get('cliErrorFailedAddChapter', lang), err.message);
     process.exit(1);
   }
@@ -71,9 +67,7 @@ export function handleMoveChapter(cliArgs: CliArgs): void {
   const to = cliArgs.positionals[1];
 
   if (!from || !to) {
-    console.error(
-      'Error: Please specify source and target chapter coordinates, e.g.: bitig move:chapter 1.1 1.2'
-    );
+    console.error(CliLocale.get('cliErrorMissingMoveCoords', 'en'));
     process.exit(1);
   }
 
@@ -87,7 +81,7 @@ export function handleMoveChapter(cliArgs: CliArgs): void {
     manager.moveChapter(fromSec, fromChap, toSec, toChap);
   } catch (error) {
     const err = error as Error;
-    const lang = config ? config.language : 'tr';
+    const lang = getCliLang(config);
     console.error(CliLocale.get('cliErrorFailedMoveChapter', lang), err.message);
     process.exit(1);
   }
@@ -99,7 +93,7 @@ export function handleMoveChapter(cliArgs: CliArgs): void {
 export function handleDeleteChapter(cliArgs: CliArgs): void {
   const target = cliArgs.positionals[0];
   if (!target) {
-    console.error('Error: Please specify target chapter, e.g.: bitig delete:chapter 1.2');
+    console.error(CliLocale.get('cliErrorMissingDeleteCoords', 'en'));
     process.exit(1);
   }
 
@@ -112,7 +106,7 @@ export function handleDeleteChapter(cliArgs: CliArgs): void {
     manager.deleteChapter(sectionNum, chapterNum);
   } catch (error) {
     const err = error as Error;
-    const lang = config ? config.language : 'tr';
+    const lang = getCliLang(config);
     console.error(CliLocale.get('cliErrorFailedDeleteChapter', lang), err.message);
     process.exit(1);
   }
@@ -129,7 +123,7 @@ export function handleStats(cliArgs: CliArgs): void {
     compiler.scanAndLoad();
 
     if (!compiler.metadataGenerator) {
-      console.error('Error: Failed to initialize metadata generator.');
+      console.error(CliLocale.get('cliErrorMetadataInitFailed', getCliLang(config)));
       process.exit(1);
     }
 
@@ -175,7 +169,7 @@ ${CliLocale.get('statsStructureBreakdown', lang)}`);
     console.log('\n============================================================');
   } catch (error) {
     const err = error as Error;
-    const lang = config ? config.language : 'tr';
+    const lang = getCliLang(config);
     console.error(CliLocale.get('cliErrorFailedLoadStats', lang), err.message);
     process.exit(1);
   }
@@ -218,7 +212,7 @@ export function handleCheck(cliArgs: CliArgs): void {
     }
   } catch (error) {
     const err = error as Error;
-    const lang = config ? config.language : 'tr';
+    const lang = getCliLang(config);
     console.error(CliLocale.get('cliErrorFailedRunCheck', lang), err.message);
     process.exit(1);
   }
@@ -230,9 +224,7 @@ export function handleCheck(cliArgs: CliArgs): void {
 export function handleSearch(cliArgs: CliArgs): void {
   const query = cliArgs.positionals.join(' ');
   if (!query) {
-    console.error(
-      'Error: Please specify a search query, e.g.: bitig search "quantum consciousness"'
-    );
+    console.error(CliLocale.get('cliErrorMissingSearchQuery', 'en'));
     process.exit(1);
   }
 
@@ -258,7 +250,7 @@ export function handleSearch(cliArgs: CliArgs): void {
     });
   } catch (error) {
     const err = error as Error;
-    const lang = config ? config.language : 'tr';
+    const lang = getCliLang(config);
     console.error(CliLocale.get('cliErrorFailedSearch', lang), err.message);
     process.exit(1);
   }
@@ -270,19 +262,17 @@ export function handleSearch(cliArgs: CliArgs): void {
 export function handleUpdateMetadata(cliArgs: CliArgs): void {
   const coords = cliArgs.positionals[0];
   if (!coords) {
-    console.error(
-      'Error: Please specify target chapter coordinates, e.g.: bitig update:metadata 1.1 --synopsis "My Synopsis" --title "My Title"'
-    );
+    console.error(CliLocale.get('cliErrorMissingMetadataCoords', 'en'));
     process.exit(1);
   }
 
   const { sectionNum, chapterNum } = parseCoords(coords, {
     defaultChapter: 1,
-    errorMessage: 'Error: Invalid section/chapter coordinates format. Use format X.Y'
+    errorMessage: CliLocale.get('cliErrorInvalidSectionChapterFormat', 'en')
   });
 
   if (cliArgs.synopsis === undefined && cliArgs.title === undefined) {
-    console.error('Error: Please specify at least one of --title or --synopsis options to update.');
+    console.error(CliLocale.get('cliErrorMissingMetadataOptions', 'en'));
     process.exit(1);
   }
 
@@ -296,7 +286,9 @@ export function handleUpdateMetadata(cliArgs: CliArgs): void {
     });
   } catch (error) {
     const err = error as Error;
-    console.error(`Error: Failed to update metadata: ${err.message}`);
+    console.error(
+      CliLocale.get('cliErrorFailedUpdateMetadata', getCliLang(config), { error: err.message })
+    );
     process.exit(1);
   }
 }

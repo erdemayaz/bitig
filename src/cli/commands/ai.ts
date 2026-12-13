@@ -6,7 +6,7 @@ import { MemoryManager } from '../../memory-manager';
 import { DiagnosticsManager } from '../../diagnostics-manager';
 import { CliLocale } from '../cli-locale';
 import { CliArgs } from '../types';
-import { loadConfig, parseCoords } from '../helpers';
+import { getCliLang, loadConfig, parseCoords } from '../helpers';
 
 /**
  * Packages RAG context prompt.
@@ -14,12 +14,12 @@ import { loadConfig, parseCoords } from '../helpers';
 export function handleContext(cliArgs: CliArgs): void {
   const target = cliArgs.positionals[0] || cliArgs.target;
   if (!target) {
-    console.error('Error: Please specify target chapter coordinates, e.g.: bitig context 1.2');
+    console.error(CliLocale.get('cliErrorMissingContextCoords', 'en'));
     process.exit(1);
   }
 
   const { sectionNum, chapterNum } = parseCoords(target, {
-    errorMessage: 'Error: Invalid section/chapter format. Use e.g. 1.2'
+    errorMessage: CliLocale.get('cliErrorInvalidSectionChapterFormat', 'en')
   });
 
   let config: BookConfig | undefined;
@@ -47,7 +47,7 @@ export function handleContext(cliArgs: CliArgs): void {
     console.log('\n' + pack);
   } catch (error) {
     const err = error as Error;
-    const lang = config ? config.language : 'tr';
+    const lang = getCliLang(config);
     console.error(CliLocale.get('cliErrorFailedPackageContext', lang), err.message);
     process.exit(1);
   }
@@ -59,18 +59,14 @@ export function handleContext(cliArgs: CliArgs): void {
 export function handleLearn(cliArgs: CliArgs): void {
   const scope = cliArgs.positionals[0];
   if (!scope) {
-    console.error(
-      'Error: Please specify a memory scope, e.g.: bitig learn global or bitig learn 1.3'
-    );
+    console.error(CliLocale.get('cliErrorMissingLearnScope', 'en'));
     process.exit(1);
   }
 
   const { feedback, style, routine, clear } = cliArgs;
 
   if (!feedback && !style && !routine && !clear) {
-    console.error(
-      'Error: Please specify at least one action: --feedback, --style, --routine, or --clear.'
-    );
+    console.error(CliLocale.get('cliErrorMissingLearnAction', 'en'));
     process.exit(1);
   }
 
@@ -83,14 +79,16 @@ export function handleLearn(cliArgs: CliArgs): void {
 
     if (clear) {
       memoryManager.clear(scope);
-      console.log(`Memory cleared successfully for scope "${scope}".`);
+      console.log(CliLocale.get('cliMemoryCleared', getCliLang(config), { scope }));
     } else {
       memoryManager.learn(scope, { feedback, style, routine });
-      console.log(`Learned new items successfully for scope "${scope}".`);
+      console.log(CliLocale.get('cliMemoryLearned', getCliLang(config), { scope }));
     }
   } catch (error) {
     const err = error as Error;
-    console.error(`Error: Failed to update memory: ${err.message}`);
+    console.error(
+      CliLocale.get('cliErrorFailedUpdateMemory', getCliLang(config), { error: err.message })
+    );
     process.exit(1);
   }
 }
@@ -99,14 +97,17 @@ export function handleLearn(cliArgs: CliArgs): void {
  * Initializes quality-guidelines.json schema.
  */
 export function handleAnalyzeInit(cliArgs: CliArgs): void {
+  let config: BookConfig | undefined;
   try {
-    const config = loadConfig(cliArgs.config);
+    config = loadConfig(cliArgs.config);
     const compiler = new BookCompiler(config);
     const diagnosticsManager = new DiagnosticsManager(compiler);
     diagnosticsManager.initGuidelines(cliArgs.file);
   } catch (error) {
     const err = error as Error;
-    console.error(`Error: Failed to init guidelines: ${err.message}`);
+    console.error(
+      CliLocale.get('cliErrorFailedInitGuidelines', getCliLang(config), { error: err.message })
+    );
     process.exit(1);
   }
 }
@@ -117,23 +118,28 @@ export function handleAnalyzeInit(cliArgs: CliArgs): void {
 export function handleAnalyzeContext(cliArgs: CliArgs): void {
   const coords = cliArgs.positionals[0];
   if (!coords) {
-    console.error('Error: Please specify target chapter, e.g. bitig analyze:context 1.1');
+    console.error(CliLocale.get('cliErrorMissingAnalyzeContextCoords', 'en'));
     process.exit(1);
   }
 
   const { sectionNum, chapterNum } = parseCoords(coords, {
-    errorMessage: 'Error: Invalid section/chapter format. Use X.Y'
+    errorMessage: CliLocale.get('cliErrorInvalidSectionChapterFormat', 'en')
   });
 
+  let config: BookConfig | undefined;
   try {
-    const config = loadConfig(cliArgs.config);
+    config = loadConfig(cliArgs.config);
     const compiler = new BookCompiler(config);
     const diagnosticsManager = new DiagnosticsManager(compiler);
     const contextStr = diagnosticsManager.packageContext(sectionNum, chapterNum);
     console.log(contextStr);
   } catch (error) {
     const err = error as Error;
-    console.error(`Error: Failed to package analyze context: ${err.message}`);
+    console.error(
+      CliLocale.get('cliErrorFailedPackageAnalyzeContext', getCliLang(config), {
+        error: err.message
+      })
+    );
     process.exit(1);
   }
 }
@@ -144,28 +150,29 @@ export function handleAnalyzeContext(cliArgs: CliArgs): void {
 export function handleAnalyzeReport(cliArgs: CliArgs): void {
   const coords = cliArgs.positionals[0];
   if (!coords) {
-    console.error(
-      'Error: Please specify target chapter, e.g. bitig analyze:report 1.1 --file temp.json'
-    );
+    console.error(CliLocale.get('cliErrorMissingAnalyzeReportCoords', 'en'));
     process.exit(1);
   }
   if (!cliArgs.file) {
-    console.error('Error: Please provide the analysis JSON file with --file');
+    console.error(CliLocale.get('cliErrorMissingAnalyzeReportFile', 'en'));
     process.exit(1);
   }
 
   const { sectionNum, chapterNum } = parseCoords(coords, {
-    errorMessage: 'Error: Invalid section/chapter format. Use X.Y'
+    errorMessage: CliLocale.get('cliErrorInvalidSectionChapterFormat', 'en')
   });
 
+  let config: BookConfig | undefined;
   try {
-    const config = loadConfig(cliArgs.config);
+    config = loadConfig(cliArgs.config);
     const compiler = new BookCompiler(config);
     const diagnosticsManager = new DiagnosticsManager(compiler);
     diagnosticsManager.reportDiagnostics(sectionNum, chapterNum, cliArgs.file);
   } catch (error) {
     const err = error as Error;
-    console.error(`Error: Failed to report diagnostics: ${err.message}`);
+    console.error(
+      CliLocale.get('cliErrorFailedReportDiagnostics', getCliLang(config), { error: err.message })
+    );
     process.exit(1);
   }
 }
