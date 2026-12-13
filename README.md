@@ -7,7 +7,7 @@
 ![Code Style](https://img.shields.io/badge/code_style-prettier-ff69b4.svg)
 ![Languages](https://img.shields.io/badge/languages-TR%20%7C%20EN%20%7C%20DE%20%7C%20ES%20%7C%20FR-blueviolet)
 
-Bitig is a structured, type-safe TypeScript command-line tool designed for authors and AI agents to outline, write, analyze, lint, and compile manuscripts into high-quality publications (Markdown, HTML, PDF, and AI-readable metadata).
+Bitig is a structured, type-safe TypeScript command-line tool, SDK, and MCP server designed for authors and AI agents to outline, write, analyze, lint, and compile manuscripts into high-quality publications (Markdown, HTML, PDF, opt-in EPUB 3, and AI-readable metadata).
 
 📍 **[Project Roadmap](roadmap.md)** — View our active roadmap and upcoming features.
 
@@ -15,9 +15,15 @@ Bitig is a structured, type-safe TypeScript command-line tool designed for autho
 
 ## Getting Started
 
-Install globally for CLI usage or as a project dependency for the TypeScript SDK:
+Requires **Node.js `>= 20.0.0`**.
+
+Install globally for CLI usage, or as a project dependency for the TypeScript SDK:
 
 ```bash
+# Global CLI installation
+npm install -g @erdemayaz/bitig
+
+# Or local installation (for TypeScript SDK / project scripts)
 npm install @erdemayaz/bitig
 ```
 
@@ -32,6 +38,27 @@ This creates:
 - `book.json`: Minimal English configuration (`Untitled Book`, `language: "en"`, `sectionTitles`, etc.).
 - `assets/section-1/1.1.md`: Initial chapter markdown file (`# Chapter 1`).
 
+### Project Directory Structure
+
+As you write, compile, and run AI diagnostics, a Bitig workspace looks like this:
+
+```text
+my-book/
+├── book.json                       # Central book configuration & metadata
+├── quality-guidelines.json         # Optional custom AI scoring rubric (via analyze:init)
+├── memory.json                     # Optional persistent AI agent memory (via learn)
+├── assets/                         # Manuscript source files
+│   ├── section-1/
+│   │   ├── 1.1.md
+│   │   └── 1.2.md
+│   ├── epilogue.md                 # Optional epilogue (Section 998)
+│   └── bibliography.md             # Optional bibliography (Section 999)
+├── diagnostics/                    # Saved evaluation logs (diagnostic_1.1.json, etc.)
+└── dist/                           # Compiled outputs (book.md, book.html, book.pdf, book.epub, screenshots/)
+```
+
+> **Note on PDF & Visual Capture Environments (Docker / CI):** Bitig uses **Puppeteer** for PDF compilation and visual screenshot capture. In minimal Linux containers or CI runners, ensure Chromium system dependencies are installed (or pass `--no-pdf` when PDF rendering is not needed).
+
 ---
 
 ## Command Reference
@@ -42,17 +69,30 @@ This creates:
 bitig build [options]
 ```
 
-Generates outputs inside the `dist/` directory.
+Generates compiled outputs inside the `dist/` directory (Markdown, HTML, PDF by default, AI metadata JSON, and optionally EPUB 3).
 
-- `--no-pdf`: Compiles Markdown, HTML, and AI metadata but skips Puppeteer PDF rendering.
-- `--epub`: Enables EPUB 3 compilation (opt-in; disabled by default). Overrides `epub: false` in `book.json`.
-- `--no-epub`: Disables EPUB compilation even if `epub: true` is set in `book.json`.
+- `--pdf` / `--no-pdf`: Enables (default) or skips Puppeteer PDF rendering while still compiling Markdown, HTML, and AI metadata.
+- `--epub` / `--no-epub`: Enables or disables EPUB 3 compilation (disabled by default; `--epub` overrides `epub: false` in `book.json`, `--no-epub` overrides `epub: true`).
 - `-t, --theme <serif|sans-serif|academic>`: Overrides the visual stylesheet.
+- `-o, --output <name>`: Overrides the compiled markdown output filename (e.g. `book.md`).
+- `-d, --dist <dir>`: Overrides the output distribution directory.
 - `-c, --config <path>`: Points to a custom configuration JSON (defaults to `./book.json`).
 
-### 2. Manuscript Structure Management
+### 2. Local Preview Server (Hot-Reload)
 
-Instead of manually renaming files and hacking config paths, manage your book structure with:
+```bash
+bitig dev [options]
+# Alias: bitig serve
+```
+
+Starts a local HTTP development server that watches manuscript files, recompiles HTML on change, and hot-reloads connected browsers in real time.
+
+- `-p, --port <number>`: Port for the preview server (defaults to `3000`).
+- `-c, --config <path>`: Path to a custom `book.json` configuration file.
+
+### 3. Manuscript Structure & Metadata Management
+
+Manage sections, chapters, and chapter metadata without manually renaming files or editing JSON indexes:
 
 ```bash
 # Add a new section folder and update book.json
@@ -66,9 +106,15 @@ bitig move:chapter 2.1 2.2
 
 # Delete a chapter markdown file
 bitig delete:chapter 2.2
+
+# Programmatically update a chapter's synopsis in book.json and/or its H1 title
+bitig update:metadata 2.2 --title "Updated Title" --synopsis "Concise chapter summary."
 ```
 
-### 3. Writing Statistics
+- `--title "<title>"`: Sets the section/chapter title (`add:section`, `add:chapter`) or updates the chapter's H1 heading (`update:metadata`).
+- `--synopsis "<text>"`: Updates the chapter synopsis entry in `book.json` (`update:metadata`).
+
+### 4. Writing Statistics
 
 ```bash
 bitig stats
@@ -76,7 +122,7 @@ bitig stats
 
 Displays draft statistics (word count, reading time estimation) and structural layout mapping.
 
-### 4. Integrity Checks & Diagnostics
+### 5. Integrity Checks & Diagnostics
 
 ```bash
 bitig check
@@ -88,7 +134,7 @@ Scans the manuscript for:
 - Broken internal links pointing to non-existent markdown chapters.
 - Citation terms declared in `book.json` that are unused in the text.
 
-### 5. Semantic Search
+### 6. Semantic Search
 
 ```bash
 bitig search "<keyword>"
@@ -96,7 +142,7 @@ bitig search "<keyword>"
 
 Crawls all chapter files and returns line matches, files, line numbers, and headings.
 
-### 6. AI Agent Context Packaging
+### 7. AI Agent Context Packaging
 
 ```bash
 bitig context <sectionNum>.<chapterNum> [--memory <layers>]
@@ -104,9 +150,10 @@ bitig context <sectionNum>.<chapterNum> [--memory <layers>]
 
 Produces a focused context window prompt pack for LLM/RAG writers to edit or continue the target chapter. Contains outlines, synopses, preceding chapter content, visual theme guidelines, and injected memory layers.
 
-- `--memory <layers>`: Comma-separated list of memory layers to inject (options: `global`, `section`, `chapter` or `none`. Default: all layers).
+- `--target <sec>.<chap>`: Alternative flag form to specify the target chapter coordinates.
+- `--memory <layers>`: Comma-separated list of memory layers to inject (`global`, `section`, `chapter`, or `none`. Default: all layers).
 
-### 7. AI Agent Learning & Memory
+### 8. AI Agent Learning & Memory
 
 ```bash
 bitig learn <scope> [options]
@@ -123,11 +170,11 @@ Updates the persistent AI agent memory log (`memory.json`).
 _Example:_
 
 ```bash
-bitig learn global --feedback "Benden izinsiz git commit yapma"
-bitig learn 1.3 --style "Formülü italik yaz"
+bitig learn global --feedback "Never run git commit without permission"
+bitig learn 1.3 --style "Render mathematical formulas in italics"
 ```
 
-### 8. Visual Screenshot Capture
+### 9. Visual Screenshot Capture
 
 ```bash
 bitig capture [options]
@@ -135,14 +182,16 @@ bitig capture [options]
 
 Generates PNG screenshots of compiled PDF pages, specific HTML sections/chapters, or EPUB chapter renders for layout verification (useful for visual regression checks by AI agents).
 
-- `--page <number>`: Capture a specific page of the PDF (default: 1).
-- `--range <start>-<end>`: Capture a range of pages (e.g. `1-3`).
-- `--coords <coords>`: Capture a specific chapter by section/chapter coordinates from the HTML (e.g. `1.1`).
-- `--selector <selector>`: Capture a specific HTML element using CSS selector (e.g. `".cover-page"`).
+> **Prerequisite:** Options targeting PDF or HTML (`--page`, `--range`, `--coords`, `--selector`) inspect the compiled artifacts in `dist/`, so run `bitig build` first. By contrast, `--epub-chapter` generates chapter XHTML on-the-fly and does **not** require a pre-built `.epub` file.
+
+- `--page <number>`: Capture a specific page of the compiled PDF (default: `1` when no HTML/EPUB option is given).
+- `--range <start>-<end>`: Capture a range of PDF pages (e.g. `1-3`).
+- `--coords <coords>`: Capture a specific chapter by section/chapter coordinates from the compiled HTML (e.g. `1.1`).
+- `--selector <selector>`: Capture a specific HTML element using a CSS selector (e.g. `".cover-page"`).
 - `--epub-chapter <coords>`: Render and screenshot a specific EPUB chapter by coordinates (e.g. `1.1`). No `.epub` file is required — XHTML is generated on-the-fly.
 - `--output-dir <dir>`: Custom folder to save screenshots (defaults to `dist/screenshots`).
 
-### 9. Workflow Guide
+### 10. Workflow Guide
 
 ```bash
 bitig guide
@@ -150,7 +199,7 @@ bitig guide
 
 Outputs this writing workflow guide directly to the terminal for easy reading by AI agents.
 
-### 10. Semantic Diagnostics Guide
+### 11. Semantic Diagnostics Guide
 
 ```bash
 bitig diagnostics-guide
@@ -158,7 +207,7 @@ bitig diagnostics-guide
 
 Outputs the detailed step-by-step semantic diagnostics and quality scoring guide directly to the terminal for easy reading by AI agents.
 
-### 11. Semantic Diagnostics & Quality Scoring
+### 12. Semantic Diagnostics & Quality Scoring
 
 Provide a framework to analyze manuscript quality (e.g. style consistency, narrative flow, readability) using AI evaluations based on custom rubrics. For a complete guide on how this loop works, run `bitig diagnostics-guide`.
 
@@ -173,11 +222,40 @@ bitig analyze:context <sectionNum>.<chapterNum>
 bitig analyze:report <sectionNum>.<chapterNum> --file <path_to_ai_evaluation_json>
 ```
 
-- **`analyze:init`**: Creates a custom scoring schema (`quality-guidelines.json`) where editors or AI agents can define evaluation criteria (Accuracy, Progression, Transitions, Readability, Completeness, Consistency, Intelligibility) and assign fractional weights. If `--file <path>` is supplied, it reads and validates the custom template JSON and initializes the guidelines with those custom criteria and weights.
-- **`analyze:context`**: Combines the guidelines and target chapter content into a text package, which the AI agent can read to analyze and score the chapter.
-- **`analyze:report`**: Reads a temporary evaluation JSON file generated by the AI agent containing criteria scores and qualitative feedback, calculates a weighted score out of 100, prints a beautifully structured zero-dependency ASCII table, and saves a permanent log under `diagnostics/diagnostic_<section>.<chapter>.json`.
+- **`analyze:init`**: Creates `quality-guidelines.json` where editors or AI agents define evaluation criteria and weights. If `--file <path>` is supplied, it validates and initializes from your custom JSON template.
+- **`analyze:context`**: Combines the guidelines and target chapter content into a text package for AI evaluation.
+- **`analyze:report`**: Reads an evaluation JSON file (`{ "scores": { "<CriteriaKey>": 0..100 }, "feedback": "..." }`), computes a weighted score out of 100 (normalized across enabled criteria weights), prints an ASCII table, and saves `diagnostics/diagnostic_<section>.<chapter>.json`.
 
-### 12. MCP Server (AI Agent Integration)
+**`quality-guidelines.json` Schema Example:**
+
+```json
+{
+  "projectType": "technical-book",
+  "baseScore": 100,
+  "criteria": {
+    "AccuracyAndVeracity": {
+      "weight": 0.4,
+      "description": "Technical accuracy and verifiable claims.",
+      "enabled": true
+    },
+    "LogicalProgression": {
+      "weight": 0.3,
+      "description": "Clear progression of concepts and examples.",
+      "enabled": true
+    },
+    "ReadabilityAndMechanics": {
+      "weight": 0.3,
+      "description": "Grammar, clarity, and tone consistency.",
+      "enabled": true
+    }
+  },
+  "customRules": ["Avoid passive voice in step-by-step tutorials."]
+}
+```
+
+_(Weights are fractional numbers; the default template sums to `1.0`, and `analyze:report` normalizes scores against the sum of all `enabled: true` weights.)_
+
+### 13. MCP Server (AI Agent Integration)
 
 Bitig includes a built-in **Model Context Protocol (MCP)** server supporting both local `stdio` (default) and remote `Streamable HTTP` transports:
 
@@ -194,6 +272,8 @@ BITIG_MCP_TOKEN=your-secret-token bitig mcp --transport http --host 0.0.0.0 --po
 - `--host <address>`: HTTP bind address (defaults to `127.0.0.1`).
 - `--root <dir>`: Workspace root directory boundary for path resolution (defaults to current working directory).
 - `--token <token>`: Optional Bearer auth token for HTTP mode (can also be set via `BITIG_MCP_TOKEN`).
+
+> **Security Note:** If neither `--token` nor `BITIG_MCP_TOKEN` is provided in HTTP mode, `/mcp` endpoints accept **unauthenticated** requests without warning. Always configure a strong token when binding to `--host 0.0.0.0` or any non-loopback interface.
 
 **Client Configuration Example (`stdio`):**
 
@@ -226,7 +306,7 @@ AI agents can execute a complete autonomous loop to draft, visually inspect, sco
 
 1. **`bitig context <coords>`**: Retrieve the complete RAG prompt pack for the chapter you are writing. This feeds you preceding chapter text, outline constraints, injected memory logs, and tone rules so you can match vocabulary and pacing perfectly.
 2. **Draft/Edit the content**: Write or update the markdown file under `assets/section-X/X.Y.md`.
-3. **`bitig capture --coords <coords>`** (or `--epub-chapter <coords>`): Generate a visual screenshot of the rendered chapter (either PDF/HTML or EPUB) to verify visual layout, font scaling, or custom CSS rules programmatically.
+3. **`bitig build`** + **`bitig capture --coords <coords>`** (or `bitig capture --epub-chapter <coords>` directly): Generate a visual screenshot of the rendered chapter to verify visual layout, font scaling, or custom CSS rules programmatically.
 4. **`bitig analyze:context <coords>`**: Package the chapter manuscript with custom scoring rubrics defined in `quality-guidelines.json` so you can evaluate the quality of the written chapter.
 5. **Evaluate & Score**: Perform the quality diagnostic evaluation on the packed context, and output a temporary JSON file (e.g. `temp_diagnostic.json`).
 6. **`bitig analyze:report <coords> --file <path>`**: Parse and format the evaluation JSON into an ASCII CLI report table, while saving a permanent log in the `diagnostics/` folder.
@@ -246,34 +326,36 @@ AI agents can execute a complete autonomous loop to draft, visually inspect, sco
 5. **Diagnostics & Quality Checks**:
    - Run `bitig check` to verify formatting.
    - Run `bitig analyze:context <coords>` and evaluate, then report with `bitig analyze:report <coords> --file <path>` to verify manuscript quality.
-6. **Local Preview**: Run `bitig dev` to start the live preview server, open `http://localhost:3000` in a browser, and watch changes compile and hot-reload in real-time.
-7. **Visual Verification**: Run `bitig capture` to generate layout screenshots of specific pages or chapters and verify visual styling programmatically.
-8. **Compile for Release**: Run `bitig build` to generate the final distribution files (including PDF compilation).
+6. **Local Preview**: Run `bitig dev` to start the live preview server, open `http://localhost:3000` in a browser, and watch changes compile and hot-reload in real time.
+7. **Visual Verification**: Run `bitig build` and `bitig capture` to generate layout screenshots of specific pages or chapters and verify visual styling programmatically.
+8. **Compile for Release**: Run `bitig build` to generate the final distribution files (including PDF and optional EPUB 3 compilation).
 9. **Commit & Format**: Run `git commit -m "your message"`. Husky and `lint-staged` will automatically run Prettier to format your modifications before finalizing the commit.
 
 ---
 
-## Book Configuration Reference (book.json)
+## Book Configuration Reference (`book.json`)
 
 `book.json` is the central configuration file of your book project. It governs both structural properties (e.g. metadata, files) and visual styling (e.g. themes, custom CSS, layout parameters).
 
-### 1. Structural Configuration Options
+### 1. Structural & Publishing Configuration Options
 
 - **`title`** (Required - `string`): The primary title of the book. Printed on the cover page, headers, and metadata.
 - **`subtitle`** (Optional - `string`): The subtitle of the book. Printed below the title.
-- **`author`** (Optional - `string`): The author's name. Printed on the cover page and metadata.
+- **`author`** (Optional - `string`): The author's name. Printed on the cover page and metadata (defaults to `"Anonymous"`).
 - **`description`** (Optional - `string`): A brief summary of the book. Printed on the cover page and used in metadata.
 - **`assetsDir`** (Required - `string`): Path to the manuscript directory (default: `"./assets"`). Contains section directories (e.g. `section-1`) and special chapters.
-- **`distDir`** (Required - `string`): Path to the output directory (default: `"./dist"`). Compiles to Markdown, HTML, PDF, and JSON.
-- **`outputFilename`** (Required - `string`): Filename of the compiled book (default: `"book.md"`). Basename is used to name HTML (`book.html`) and PDF (`book.pdf`).
+- **`distDir`** (Required - `string`): Path to the output directory (default: `"./dist"`).
+- **`outputFilename`** (Required - `string`): Filename of the compiled book (default: `"book.md"`). Basename is used to name HTML (`book.html`), PDF (`book.pdf`), and EPUB (`book.epub`).
 - **`epilogueFile`** (Optional - `string`): Name of the epilogue file under `assetsDir` (default: `"epilogue.md"`). Treated as Section 998.
 - **`bibliographyFile`** (Optional - `string`): Name of the bibliography file under `assetsDir` (default: `"bibliography.md"`). Treated as Section 999.
 - **`pdf`** (Optional - `boolean`): Enables/disables PDF compilation via Puppeteer (default: `true`).
-- **`epub`** (Optional - `boolean`): Enables/disables EPUB 3 compilation (default: `false`, opt-in). Set to `true` to generate a `.epub` file alongside the PDF. Can also be enabled with the `--epub` CLI flag without modifying `book.json`.
-- **`language`** (Optional - `string`): Locale code of the book (default: `"tr"`, supported: `"tr"`, `"en"`, `"de"`, `"es"`, `"fr"`). Determines TOC headings and template localizations.
+- **`epub`** (Optional - `boolean`): Enables/disables EPUB 3 compilation (default: `false`, opt-in). Set to `true` to generate a `.epub` file alongside the PDF, or use `--epub` from the CLI.
+- **`language`** (Optional - `string`): Locale code of the book (supported: `"en"`, `"tr"`, `"de"`, `"es"`, `"fr"`). Determines TOC headings and template localizations. Note: `bitig init` generates `"language": "en"`, while `BookConfig` falls back to `"tr"` if the `language` key is omitted from `book.json`.
 - **`sectionTitles`** (Optional - `Record<string, string>`): Map of section folder numbers (e.g. `"1"`) to section header titles.
+- **`sectionHeaderStyle`** (Optional - `string`): Controls section heading rendering (`"combined"` | `"split"` | `"title-only"` | `"hidden"`, default: `"combined"`).
 - **`citations`** (Optional - `Array<{ term: string, replacement: string }>`): Auto-replacement rules for inserting reference citations (e.g., term matching to HTML footnotes).
 - **`synopses`** (Optional - `Record<string, string>`): Coordinate mapping of custom summaries for chapters (e.g. `"1.1": "Chapter 1.1 synopsis"`).
+- **`isbn`**, **`publisher`**, **`publishDate`**, **`copyright`** (Optional - `string`): Publishing and legal metadata rendered on the copyright page and embedded into HTML/EPUB metadata.
 
 ### 2. Styling & Layout Customization
 
@@ -285,7 +367,7 @@ AI agents can execute a complete autonomous loop to draft, visually inspect, sco
   - **`academic`**: Uses **EB Garamond** for body and headings. Clean classical look with 3cm margins and paragraph indentation.
 - **`customThemePath`** (Optional - `string`): Path to a custom CSS stylesheet file. If provided, completely overrides the predefined themes.
 
-#### Customizing Layout and Design using CSS (customThemePath)
+#### Customizing Layout and Design using CSS (`customThemePath`)
 
 By pointing `customThemePath` to a local CSS file (e.g. `"./custom.css"`), you can customize every detail of the book's look and feel for HTML and PDF outputs:
 
@@ -309,6 +391,7 @@ By pointing `customThemePath` to a local CSS file (e.g. `"./custom.css"`), you c
   ```
 
 - **Page Dimensions & Margins**: Use CSS `@page` selectors to alter page sizes, margins, headers, and footers (which affect PDF printing):
+
   ```css
   @page {
     size: A4; /* Options: A4, A5, letter, etc. */
@@ -320,6 +403,7 @@ By pointing `customThemePath` to a local CSS file (e.g. `"./custom.css"`), you c
     }
   }
   ```
+
 - **Selective Page Layouts**: Customize cover and TOC pages separately to suppress page numbers:
 
   ```css
@@ -347,6 +431,7 @@ By pointing `customThemePath` to a local CSS file (e.g. `"./custom.css"`), you c
   ```
 
 - **Paragraph Styling**: Define alignment, line spaces, and indentation:
+
   ```css
   p {
     text-align: justify; /* Justified text for clean margins */
@@ -359,7 +444,9 @@ By pointing `customThemePath` to a local CSS file (e.g. `"./custom.css"`), you c
     text-indent: 0; /* Remove indent from first paragraph */
   }
   ```
+
 - **Custom Containers**: Style elements like blockquotes, code snippets, lists, and tables:
+
   ```css
   blockquote {
     font-style: italic;
