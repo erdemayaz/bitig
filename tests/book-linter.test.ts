@@ -1,4 +1,3 @@
-import * as fs from 'fs';
 import { BookLinter } from '../src/book-linter';
 import { BookCompiler } from '../src/book-compiler';
 import { BookConfig } from '../src/book-config';

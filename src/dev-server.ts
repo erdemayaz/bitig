@@ -84,7 +84,7 @@ export class DevServer {
     });
   }
 
-  private startListening(resolve: () => void, reject: (err: any) => void): void {
+  private startListening(resolve: () => void, _reject: (err: any) => void): void {
     if (this.server) {
       this.server.listen(this.port, () => {
         const addr = this.server!.address();
@@ -148,7 +148,7 @@ export class DevServer {
       try {
         const assetsWatcher = fs.watch(this.config.assetsDir, { recursive: true }, onChange);
         this.watchers.push(assetsWatcher);
-      } catch (err) {
+      } catch (_err) {
         // Fallback for systems where recursive watch is not supported
         this.logger.warn(
           'Recursive file watching is not supported on this platform. Watching assets directory directly.'
@@ -174,7 +174,7 @@ export class DevServer {
     // Decode URL
     try {
       pathname = decodeURIComponent(pathname);
-    } catch (e) {
+    } catch (_e) {
       res.writeHead(400, { 'Content-Type': 'text/plain' });
       res.end('Bad Request');
       return;

@@ -1,7 +1,6 @@
 import * as path from 'path';
 import JSZip from 'jszip';
 import * as fs from 'fs';
-import { marked } from 'marked';
 
 import { BookConfig } from './book-config';
 import { Section } from './section';
@@ -412,7 +411,7 @@ ${navPoints}</navMap>
     const lang = this.config.language;
     const title = this._escapeXml(this.config.title);
 
-    let lines: string[] = [];
+    const lines: string[] = [];
 
     if (this.config.copyright) {
       lines.push(`<p class="copyright-statement">${this._escapeXml(this.config.copyright)}</p>`);

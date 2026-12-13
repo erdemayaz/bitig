@@ -60,7 +60,7 @@ describe('CaptureManager', () => {
       on: jest.fn().mockReturnValue(undefined),
       setContent: jest.fn().mockResolvedValue(undefined),
       addScriptTag: jest.fn().mockResolvedValue(undefined),
-      evaluate: jest.fn().mockImplementation((fn, ...args) => {
+      evaluate: jest.fn().mockImplementation((fn, ..._args) => {
         const fnStr = fn ? fn.toString() : '';
         if (fnStr.includes('getDocument')) {
           return { success: true };
@@ -267,8 +267,8 @@ describe('CaptureManager', () => {
       screenshot: jest.fn().mockResolvedValue(Buffer.from('png data'))
     };
 
-    const { mockPage } = setupMockPuppeteer(mockElement, {
-      evaluate: jest.fn().mockImplementation((fn, ...args) => {
+    setupMockPuppeteer(mockElement, {
+      evaluate: jest.fn().mockImplementation((fn, ..._args) => {
         if (fn && fn.toString().includes('getDocument')) {
           return { success: false };
         }

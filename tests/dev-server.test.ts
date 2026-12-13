@@ -58,7 +58,6 @@ describe('DevServer', () => {
 
     // Setup basic book structure
     const assetsDir = path.join(testDir, 'assets');
-    const distDir = path.join(testDir, 'dist');
     fs.mkdirSync(assetsDir, { recursive: true });
     fs.mkdirSync(path.join(assetsDir, 'section-1'), { recursive: true });
 
@@ -314,7 +313,7 @@ describe('DevServer', () => {
   });
 
   it('should support watch fallback when recursive watch throws', async () => {
-    (fs.watch as jest.Mock).mockImplementationOnce((p, options, cb) => {
+    (fs.watch as jest.Mock).mockImplementationOnce((p, options, _cb) => {
       if (options && typeof options === 'object' && 'recursive' in options && options.recursive) {
         throw new Error('Not supported');
       }

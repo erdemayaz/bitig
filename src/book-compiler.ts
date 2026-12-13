@@ -1,6 +1,5 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { marked } from 'marked';
 
 import { BookConfig } from './book-config';
 import { Chapter } from './chapter';
@@ -72,7 +71,7 @@ export class BookCompiler {
       if (folderNums.length > 0) {
         maxFolderSection = Math.max(...folderNums);
       }
-    } catch (e) {
+    } catch (_e) {
       // Ignore reading directory errors
     }
 

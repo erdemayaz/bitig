@@ -2,7 +2,6 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { BookCompiler } from './book-compiler';
 import { Chapter } from './chapter';
-import { Locale } from './locale';
 import { consoleLogger, ILogger } from './types';
 
 export interface QualityGuidelines {
@@ -46,7 +45,7 @@ export class DiagnosticsManager {
       try {
         const content = fs.readFileSync(customTemplatePath, 'utf8');
         guidelines = JSON.parse(content);
-      } catch (e) {
+      } catch (_e) {
         throw new Error(`Failed to parse custom template file. Must be valid JSON.`);
       }
 
@@ -162,7 +161,7 @@ ${targetChapter.rawContent}
     let agentResult: DiagnosticResult;
     try {
       agentResult = JSON.parse(tempContent);
-    } catch (e) {
+    } catch (_e) {
       throw new Error(`Failed to parse temporary diagnostics file. Must be valid JSON.`);
     }
 

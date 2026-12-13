@@ -12,7 +12,7 @@ export function handleDiagnosticsGuide(): void {
       const content = fs.readFileSync(guidePath, 'utf8');
       console.log(content);
       return;
-    } catch (e) {
+    } catch (_e) {
       // Fallback if read failed
     }
   }
@@ -41,7 +41,7 @@ export function handleGuide(): void {
       const content = fs.readFileSync(readmePath, 'utf8');
       console.log(content);
       return;
-    } catch (e) {
+    } catch (_e) {
       // Fallback if read failed
     }
   }

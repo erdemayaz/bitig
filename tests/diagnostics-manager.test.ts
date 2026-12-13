@@ -1,5 +1,4 @@
 import * as fs from 'fs';
-import * as path from 'path';
 import { DiagnosticsManager, QualityGuidelines } from '../src/diagnostics-manager';
 
 jest.mock('fs');

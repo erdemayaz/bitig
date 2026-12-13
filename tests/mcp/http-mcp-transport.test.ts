@@ -273,7 +273,6 @@ describe('McpTransportFactory & Transports', () => {
       })
     });
 
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const createServerSpy = jest.spyOn(require('http'), 'createServer').mockImplementation(((
       listener: any
     ) => {
@@ -323,7 +322,7 @@ describe('McpTransportFactory & Transports', () => {
   it('should cover edge-case branches: missing url, array session header, non-Error throws, and headersSent', async () => {
     const transport = new HttpMcpTransport(
       () => {
-        throw 'string-error'; // eslint-disable-line no-throw-literal
+        throw 'string-error';
       },
       { host: '127.0.0.1', port: 3001 }
     );
