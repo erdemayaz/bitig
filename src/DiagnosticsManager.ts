@@ -3,6 +3,7 @@ import * as path from 'path';
 import { BookCompiler } from './BookCompiler';
 import { Chapter } from './Chapter';
 import { Locale } from './Locale';
+import { consoleLogger, ILogger } from './types';
 
 export interface QualityGuidelines {
   projectType: string;
@@ -18,9 +19,11 @@ export interface DiagnosticResult {
 
 export class DiagnosticsManager {
   public compiler: BookCompiler;
+  private readonly logger: ILogger;
 
-  constructor(compiler: BookCompiler) {
+  constructor(compiler: BookCompiler, logger: ILogger = consoleLogger) {
     this.compiler = compiler;
+    this.logger = logger;
   }
 
   public getGuidelinesPath(): string {
@@ -109,13 +112,13 @@ export class DiagnosticsManager {
     }
 
     fs.writeFileSync(guidelinesPath, JSON.stringify(guidelines, null, 2), 'utf8');
-    console.log(`Initialized quality guidelines at: ${guidelinesPath}`);
+    this.logger.info(`Initialized quality guidelines at: ${guidelinesPath}`);
   }
 
   public packageContext(sectionNum: number, chapterNum: number): string {
     const guidelinesPath = this.getGuidelinesPath();
     if (!fs.existsSync(guidelinesPath)) {
-      throw new Error(`Quality guidelines not found. Run 'bitig analyze:init' first.`);
+      throw new Error(`Quality guidelines not found. Initialize quality guidelines first.`);
     }
 
     const guidelinesContent = fs.readFileSync(guidelinesPath, 'utf8');
@@ -163,12 +166,18 @@ ${targetChapter.rawContent}
       throw new Error(`Failed to parse temporary diagnostics file. Must be valid JSON.`);
     }
 
-    this.reportDiagnosticsData(sectionNum, chapterNum, agentResult);
+    const { logPath, formattedTable } = this.reportDiagnosticsData(
+      sectionNum,
+      chapterNum,
+      agentResult
+    );
+    this.logger.info(formattedTable);
+    this.logger.info(`Diagnostic report saved to: ${logPath}`);
   }
 
   /**
-   * Computes weighted diagnostic scores, prints the ASCII report, saves the log file,
-   * and returns the structured report object.
+   * Computes weighted diagnostic scores, saves the log file,
+   * and returns the structured report object along with a formatted ASCII table.
    */
   public reportDiagnosticsData(
     sectionNum: number,
@@ -176,6 +185,7 @@ ${targetChapter.rawContent}
     agentResult: DiagnosticResult
   ): {
     logPath: string;
+    formattedTable: string;
     report: {
       timestamp: string;
       chapter: string;
@@ -188,7 +198,7 @@ ${targetChapter.rawContent}
   } {
     const guidelinesPath = this.getGuidelinesPath();
     if (!fs.existsSync(guidelinesPath)) {
-      throw new Error(`Quality guidelines not found. Run 'bitig analyze:init' first.`);
+      throw new Error(`Quality guidelines not found. Initialize quality guidelines first.`);
     }
 
     const guidelines: QualityGuidelines = JSON.parse(fs.readFileSync(guidelinesPath, 'utf8'));
@@ -226,41 +236,13 @@ ${targetChapter.rawContent}
 
     const normalizedFinalScore = maxTotalScore > 0 ? (totalScore / maxTotalScore) * 100 : 0;
 
-    // Build ASCII Table
-    const col1 = 30; // Criteria
-    const col2 = 10; // Raw Score
-    const col3 = 10; // Weight
-    const col4 = 15; // Weighted Score
-
-    const sep = `+${'-'.repeat(col1)}+${'-'.repeat(col2)}+${'-'.repeat(col3)}+${'-'.repeat(col4)}+`;
-
-    console.log(`\nDiagnostic Report for Chapter ${sectionNum}.${chapterNum}`);
-    console.log(sep);
-    console.log(
-      `| ${'Criteria'.padEnd(col1 - 2)} | ${'Score'.padEnd(col2 - 2)} | ${'Weight'.padEnd(col3 - 2)} | ${'Weighted'.padEnd(col4 - 2)} |`
+    const formattedTable = this.formatAsciiTable(
+      sectionNum,
+      chapterNum,
+      rows,
+      normalizedFinalScore,
+      agentResult.feedback
     );
-    console.log(sep);
-
-    for (const row of rows) {
-      const cStr =
-        row.criteria.length > col1 - 3 ? row.criteria.substring(0, col1 - 5) + '...' : row.criteria;
-      const scoreStr = row.score.toString();
-      const weightStr = row.weight.toFixed(2);
-      const wScoreStr = row.weightedScore.toFixed(2);
-
-      console.log(
-        `| ${cStr.padEnd(col1 - 2)} | ${scoreStr.padEnd(col2 - 2)} | ${weightStr.padEnd(col3 - 2)} | ${wScoreStr.padEnd(col4 - 2)} |`
-      );
-    }
-    console.log(sep);
-    console.log(
-      `| ${'FINAL SCORE'.padEnd(col1 - 2)} | ${''.padEnd(col2 - 2)} | ${''.padEnd(col3 - 2)} | ${normalizedFinalScore.toFixed(2).padEnd(col4 - 2)} |`
-    );
-    console.log(sep);
-
-    if (agentResult.feedback) {
-      console.log(`\nFeedback:\n${agentResult.feedback}\n`);
-    }
 
     const projectDir = path.dirname(this.compiler.config.assetsDir);
     const diagnosticsDir = path.join(projectDir, 'diagnostics');
@@ -284,8 +266,57 @@ ${targetChapter.rawContent}
     };
 
     fs.writeFileSync(logPath, JSON.stringify(finalReport, null, 2), 'utf8');
-    console.log(`Diagnostic report saved to: ${logPath}`);
 
-    return { logPath, report: finalReport };
+    return { logPath, formattedTable, report: finalReport };
+  }
+
+  private formatAsciiTable(
+    sectionNum: number,
+    chapterNum: number,
+    rows: {
+      criteria: string;
+      score: number | string;
+      weight: number;
+      weightedScore: number;
+    }[],
+    normalizedFinalScore: number,
+    feedback?: string
+  ): string {
+    const col1 = 30; // Criteria
+    const col2 = 10; // Raw Score
+    const col3 = 10; // Weight
+    const col4 = 15; // Weighted Score
+
+    const sep = `+${'-'.repeat(col1)}+${'-'.repeat(col2)}+${'-'.repeat(col3)}+${'-'.repeat(col4)}+`;
+    const lines: string[] = [
+      `\nDiagnostic Report for Chapter ${sectionNum}.${chapterNum}`,
+      sep,
+      `| ${'Criteria'.padEnd(col1 - 2)} | ${'Score'.padEnd(col2 - 2)} | ${'Weight'.padEnd(col3 - 2)} | ${'Weighted'.padEnd(col4 - 2)} |`,
+      sep
+    ];
+
+    for (const row of rows) {
+      const cStr =
+        row.criteria.length > col1 - 3 ? row.criteria.substring(0, col1 - 5) + '...' : row.criteria;
+      const scoreStr = row.score.toString();
+      const weightStr = row.weight.toFixed(2);
+      const wScoreStr = row.weightedScore.toFixed(2);
+
+      lines.push(
+        `| ${cStr.padEnd(col1 - 2)} | ${scoreStr.padEnd(col2 - 2)} | ${weightStr.padEnd(col3 - 2)} | ${wScoreStr.padEnd(col4 - 2)} |`
+      );
+    }
+
+    lines.push(sep);
+    lines.push(
+      `| ${'FINAL SCORE'.padEnd(col1 - 2)} | ${''.padEnd(col2 - 2)} | ${''.padEnd(col3 - 2)} | ${normalizedFinalScore.toFixed(2).padEnd(col4 - 2)} |`
+    );
+    lines.push(sep);
+
+    if (feedback) {
+      lines.push(`\nFeedback:\n${feedback}\n`);
+    }
+
+    return lines.join('\n');
   }
 }

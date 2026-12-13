@@ -1,16 +1,71 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { BookConfig } from './BookConfig';
-import { BookConfigData } from './types';
+import { BookConfigData, consoleLogger, ILogger } from './types';
 import { Locale } from './Locale';
+
+export interface InitProjectOptions {
+  title?: string;
+  subtitle?: string;
+  author?: string;
+  description?: string;
+  language?: string;
+  theme?: string;
+  pdf?: boolean;
+}
 
 export class BookManager {
   public config: BookConfig;
   public configPath: string;
+  private readonly logger: ILogger;
 
-  constructor(config: BookConfig, configPath: string) {
+  constructor(config: BookConfig, configPath: string, logger: ILogger = consoleLogger) {
     this.config = config;
     this.configPath = path.resolve(configPath);
+    this.logger = logger;
+  }
+
+  /**
+   * Initializes a template Bitig book project (book.json and sample assets/) in targetDir.
+   */
+  public static initProject(
+    targetDir: string,
+    options: InitProjectOptions = {}
+  ): { configPath: string; assetsDir: string } {
+    const projectDir = path.resolve(targetDir);
+    const configPath = path.join(projectDir, 'book.json');
+
+    if (fs.existsSync(configPath)) {
+      throw new Error(`A book.json file already exists at: ${configPath}`);
+    }
+
+    fs.mkdirSync(projectDir, { recursive: true });
+
+    const templateConfig: BookConfigData = {
+      title: options.title ?? 'Untitled Book',
+      ...(options.subtitle ? { subtitle: options.subtitle } : {}),
+      author: options.author ?? 'Author Name',
+      ...(options.description ? { description: options.description } : {}),
+      theme: options.theme ?? 'serif',
+      assetsDir: './assets',
+      distDir: './dist',
+      outputFilename: 'book.md',
+      pdf: options.pdf ?? true,
+      language: options.language ?? 'en',
+      sectionTitles: {
+        '1': 'Section 1'
+      }
+    };
+
+    fs.writeFileSync(configPath, JSON.stringify(templateConfig, null, 2), 'utf8');
+
+    const assetsDir = path.join(projectDir, 'assets');
+    const section1Dir = path.join(assetsDir, 'section-1');
+    fs.mkdirSync(section1Dir, { recursive: true });
+
+    fs.writeFileSync(path.join(section1Dir, '1.1.md'), `# Chapter 1\n`, 'utf8');
+
+    return { configPath, assetsDir };
   }
 
   /**
@@ -32,7 +87,9 @@ export class BookManager {
     rawData.sectionTitles[String(sectionNum)] = title;
     this._writeRawConfig(rawData);
 
-    console.log(Locale.get('managerSectionCreated', this.config.language, { sectionNum, title }));
+    this.logger.info(
+      Locale.get('managerSectionCreated', this.config.language, { sectionNum, title })
+    );
   }
 
   /**
@@ -72,7 +129,7 @@ export class BookManager {
     });
     fs.writeFileSync(filePath, templateContent, 'utf8');
 
-    console.log(Locale.get('managerChapterCreated', this.config.language, { filePath }));
+    this.logger.info(Locale.get('managerChapterCreated', this.config.language, { filePath }));
   }
 
   /**
@@ -103,7 +160,7 @@ export class BookManager {
     }
 
     fs.renameSync(fromPath, toPath);
-    console.log(Locale.get('managerChapterMoved', this.config.language, { fromPath, toPath }));
+    this.logger.info(Locale.get('managerChapterMoved', this.config.language, { fromPath, toPath }));
   }
 
   /**
@@ -120,7 +177,7 @@ export class BookManager {
     }
 
     fs.unlinkSync(filePath);
-    console.log(Locale.get('managerChapterDeleted', this.config.language, { filePath }));
+    this.logger.info(Locale.get('managerChapterDeleted', this.config.language, { filePath }));
   }
 
   /**
@@ -141,7 +198,7 @@ export class BookManager {
       }
       rawData.synopses[`${sectionNum}.${chapterNum}`] = options.synopsis;
       this._writeRawConfig(rawData);
-      console.log(
+      this.logger.info(
         Locale.get('managerSynopsisUpdated', this.config.language, {
           coords: `${sectionNum}.${chapterNum}`
         })
@@ -179,7 +236,7 @@ export class BookManager {
       }
 
       fs.writeFileSync(filePath, content, 'utf8');
-      console.log(
+      this.logger.info(
         Locale.get('managerTitleUpdated', this.config.language, {
           filePath,
           title: options.title

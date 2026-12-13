@@ -3,16 +3,19 @@ import * as path from 'path';
 import { BookConfig } from './BookConfig';
 import { Locale } from './Locale';
 import { PREDEFINED_THEMES } from './styles';
+import { consoleLogger, ILogger } from './types';
 
 export class StyleManager {
   public themeName: string;
   public customCSS: string;
   public customCSSPath: string;
+  private readonly logger: ILogger;
 
-  constructor() {
+  constructor(logger: ILogger = consoleLogger) {
     this.themeName = 'serif';
     this.customCSS = '';
     this.customCSSPath = '';
+    this.logger = logger;
   }
 
   /**
@@ -25,7 +28,7 @@ export class StyleManager {
       this.customCSS = '';
       this.customCSSPath = '';
     } else {
-      console.warn(`Warning: Theme "${themeName}" is not predefined. Defaulting to "serif".`);
+      this.logger.warn(`Warning: Theme "${themeName}" is not predefined. Defaulting to "serif".`);
       this.themeName = 'serif';
     }
   }

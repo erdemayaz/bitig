@@ -4,6 +4,7 @@ import * as path from 'path';
 import { BookConfig } from './BookConfig';
 import { BookCompiler } from './BookCompiler';
 import { Locale } from './Locale';
+import { consoleLogger, ILogger } from './types';
 
 export class DevServer {
   private config: BookConfig;
@@ -13,11 +14,18 @@ export class DevServer {
   private watchers: fs.FSWatcher[] = [];
   private buildVersion: string = Date.now().toString();
   private debounceTimeout: NodeJS.Timeout | null = null;
+  private readonly logger: ILogger;
 
-  constructor(config: BookConfig, configPath: string, port: number = 3000) {
+  constructor(
+    config: BookConfig,
+    configPath: string,
+    port: number = 3000,
+    logger: ILogger = consoleLogger
+  ) {
     this.config = config;
     this.configPath = path.resolve(configPath);
     this.port = port;
+    this.logger = logger;
   }
 
   /**
@@ -27,7 +35,7 @@ export class DevServer {
     const backupPdf = this.config.pdf;
     try {
       this.config.pdf = false; // Bypass PDF compilation
-      const compiler = new BookCompiler(this.config);
+      const compiler = new BookCompiler(this.config, this.logger);
       compiler.scanAndLoad();
       await compiler.writeOutputs();
     } finally {
@@ -39,7 +47,7 @@ export class DevServer {
    * Starts the development server, builds initial output, and watches files.
    */
   public async start(): Promise<void> {
-    console.log(Locale.get('devServerStarting', this.config.language));
+    this.logger.info(Locale.get('devServerStarting', this.config.language));
 
     // Initial compilation
     await this.compileBook();
@@ -59,7 +67,7 @@ export class DevServer {
       }
       this.server.on('error', (err: any) => {
         if (err.code === 'EADDRINUSE') {
-          console.warn(`Port ${this.port} is in use. Trying port ${this.port + 1}...`);
+          this.logger.warn(`Port ${this.port} is in use. Trying port ${this.port + 1}...`);
           this.port++;
           if (this.server) {
             this.server.close();
@@ -83,7 +91,7 @@ export class DevServer {
         if (addr && typeof addr === 'object') {
           this.port = addr.port;
         }
-        console.log(Locale.get('devServerReady', this.config.language, { port: this.port }));
+        this.logger.info(Locale.get('devServerReady', this.config.language, { port: this.port }));
         resolve();
       });
     }
@@ -127,11 +135,11 @@ export class DevServer {
       }
       this.debounceTimeout = setTimeout(async () => {
         try {
-          console.log(Locale.get('devServerCompiling', this.config.language));
+          this.logger.info(Locale.get('devServerCompiling', this.config.language));
           await this.compileBook();
           this.buildVersion = Date.now().toString();
         } catch (err: any) {
-          console.error(`Compilation failed: ${err.message}`);
+          this.logger.error(`Compilation failed: ${err.message}`);
         }
       }, 100);
     };
@@ -142,7 +150,7 @@ export class DevServer {
         this.watchers.push(assetsWatcher);
       } catch (err) {
         // Fallback for systems where recursive watch is not supported
-        console.warn(
+        this.logger.warn(
           'Recursive file watching is not supported on this platform. Watching assets directory directly.'
         );
         const assetsWatcher = fs.watch(this.config.assetsDir, onChange);

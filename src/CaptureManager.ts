@@ -2,7 +2,7 @@ import puppeteer from 'puppeteer';
 import * as fs from 'fs';
 import * as path from 'path';
 import { BookConfig } from './BookConfig';
-import { CaptureOptions } from './types';
+import { CaptureOptions, consoleLogger, ILogger } from './types';
 import { Locale } from './Locale';
 import { BookCompiler } from './BookCompiler';
 import { EpubCompiler } from './EpubCompiler';
@@ -10,10 +10,12 @@ import { EpubCompiler } from './EpubCompiler';
 export class CaptureManager {
   private config: BookConfig;
   private configPath: string;
+  private readonly logger: ILogger;
 
-  constructor(config: BookConfig, configPath: string) {
+  constructor(config: BookConfig, configPath: string, logger: ILogger = consoleLogger) {
     this.config = config;
     this.configPath = configPath;
+    this.logger = logger;
   }
 
   /**
@@ -59,7 +61,7 @@ export class CaptureManager {
       fs.mkdirSync(outputDir, { recursive: true });
     }
 
-    console.log(Locale.get('captureStarting', this.config.language));
+    this.logger.info(Locale.get('captureStarting', this.config.language));
 
     let browser = null;
     try {
@@ -68,8 +70,8 @@ export class CaptureManager {
         args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-web-security']
       });
       const page = await browser.newPage();
-      page.on('console', (msg) => console.log('PAGE LOG:', msg.text()));
-      page.on('pageerror', (err) => console.log('PAGE ERROR:', err.message));
+      page.on('console', (msg) => this.logger.info(`PAGE LOG: ${msg.text()}`));
+      page.on('pageerror', (err) => this.logger.info(`PAGE ERROR: ${err.message}`));
 
       if (isPdfCapture) {
         // PDF-based capture using browser-side PDF.js
@@ -157,7 +159,9 @@ export class CaptureManager {
           );
 
           if (!renderResult.success) {
-            console.warn(Locale.get('captureInvalidPage', this.config.language, { page: pageNum }));
+            this.logger.warn(
+              Locale.get('captureInvalidPage', this.config.language, { page: pageNum })
+            );
             continue;
           }
 
@@ -165,7 +169,7 @@ export class CaptureManager {
           if (canvasEl) {
             const destPath = path.join(outputDir, `page-${pageNum}.png`);
             await canvasEl.screenshot({ path: destPath });
-            console.log(Locale.get('captureSaved', this.config.language, { path: destPath }));
+            this.logger.info(Locale.get('captureSaved', this.config.language, { path: destPath }));
           }
         }
       } else {
@@ -191,7 +195,7 @@ export class CaptureManager {
 
         const destPath = path.join(outputDir, `${fileSuffix}.png`);
         await element.screenshot({ path: destPath });
-        console.log(Locale.get('captureSaved', this.config.language, { path: destPath }));
+        this.logger.info(Locale.get('captureSaved', this.config.language, { path: destPath }));
       }
     } catch (err: any) {
       throw new Error(Locale.get('captureFailed', this.config.language, { error: err.message }));
@@ -220,7 +224,7 @@ export class CaptureManager {
       throw new Error(`Invalid EPUB chapter coordinates: "${coords}". Must be numeric.`);
     }
 
-    console.log(Locale.get('captureEpubChapter', this.config.language, { coords }));
+    this.logger.info(Locale.get('captureEpubChapter', this.config.language, { coords }));
 
     // Scan and load book structure to feed EpubCompiler
     const compiler = new BookCompiler(this.config);
@@ -300,7 +304,7 @@ export class CaptureManager {
 
       const destPath = path.join(outputDir, `epub-chapter-${coords.replace('.', '-')}.png`);
       await page.screenshot({ path: destPath, fullPage: true });
-      console.log(Locale.get('captureSaved', this.config.language, { path: destPath }));
+      this.logger.info(Locale.get('captureSaved', this.config.language, { path: destPath }));
     } finally {
       if (browser) {
         await browser.close();

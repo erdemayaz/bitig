@@ -4,8 +4,9 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { BookCompiler } from '../../BookCompiler';
+import { BookManager } from '../../BookManager';
 import { CaptureManager } from '../../CaptureManager';
-import { BookConfigData } from '../../types';
+import { noopLogger } from '../../types';
 import { IMcpModule } from '../interfaces';
 import { WorkspaceResolver } from '../WorkspaceResolver';
 import { jsonResult, withToolErrorHandling } from './tool-responses';
@@ -31,80 +32,23 @@ export class ProjectTools implements IMcpModule {
           .string()
           .optional()
           .describe('Target directory relative to workspace root (defaults to workspace root).'),
-        title: z.string().optional().default('Yeni Kitap Başlığı'),
-        subtitle: z.string().optional().default('Kitap Alt Başlığı'),
-        author: z.string().optional().default('Yazar Adı'),
-        language: z.enum(['tr', 'en', 'de', 'es', 'fr']).optional().default('tr')
+        title: z.string().optional().default('Untitled Book'),
+        subtitle: z.string().optional(),
+        author: z.string().optional().default('Author Name'),
+        language: z.enum(['tr', 'en', 'de', 'es', 'fr']).optional().default('en')
       },
       ({ targetDir, title, subtitle, author, language }) =>
         withToolErrorHandling(() => {
           const projectDir = targetDir
             ? this.workspace.resolvePath(targetDir)
             : this.workspace.rootDir;
-          const configPath = path.join(projectDir, 'book.json');
 
-          if (fs.existsSync(configPath)) {
-            throw new Error(`A book.json file already exists at: ${configPath}`);
-          }
-
-          fs.mkdirSync(projectDir, { recursive: true });
-
-          const templateConfig: BookConfigData = {
+          const { configPath, assetsDir } = BookManager.initProject(projectDir, {
             title,
             subtitle,
             author,
-            description: 'Kitap açıklaması veya özeti buraya yazılır.',
-            theme: 'serif',
-            assetsDir: './assets',
-            distDir: './dist',
-            outputFilename: 'book.md',
-            epilogueFile: 'epilogue.md',
-            bibliographyFile: 'bibliography.md',
-            pdf: true,
-            language,
-            sectionTitles: {
-              '0': 'Giriş ve Önsöz',
-              '1': '1. Bölüm: Temeller',
-              '2': '2. Bölüm: Derin Dalış',
-              '998': 'Son Söz',
-              '999': 'Kaynakça'
-            },
-            citations: [
-              {
-                term: 'kuantum dolanıklığı',
-                replacement: 'kuantum dolanıklığı<sup>[1]</sup>'
-              }
-            ]
-          };
-
-          fs.writeFileSync(configPath, JSON.stringify(templateConfig, null, 2), 'utf8');
-
-          const assetsDir = path.join(projectDir, 'assets');
-          const section0Dir = path.join(assetsDir, 'section-0');
-          const section1Dir = path.join(assetsDir, 'section-1');
-          fs.mkdirSync(section0Dir, { recursive: true });
-          fs.mkdirSync(section1Dir, { recursive: true });
-
-          fs.writeFileSync(
-            path.join(section0Dir, '0.1.md'),
-            `# Giriş ve Önsöz\n\nBu kitap Bitig kullanılarak oluşturulmuştur.`,
-            'utf8'
-          );
-          fs.writeFileSync(
-            path.join(section1Dir, '1.1.md'),
-            `# Temeller ve Dünya\n\nKuantum dolanıklığı evrenin en derin sırlarından biridir.`,
-            'utf8'
-          );
-          fs.writeFileSync(
-            path.join(assetsDir, 'epilogue.md'),
-            `# Son Söz\n\nBu kitap son söz ile bitmektedir.`,
-            'utf8'
-          );
-          fs.writeFileSync(
-            path.join(assetsDir, 'bibliography.md'),
-            `# Kaynakça\n\n[1] Penrose, R. (1989). The Emperor's New Mind.`,
-            'utf8'
-          );
+            language
+          });
 
           return jsonResult({
             initialized: true,
@@ -137,7 +81,7 @@ export class ProjectTools implements IMcpModule {
           if (pdf !== undefined) config.pdf = pdf;
           if (epub !== undefined) config.epub = epub;
 
-          const compiler = new BookCompiler(config);
+          const compiler = new BookCompiler(config, noopLogger);
           compiler.scanAndLoad();
           await compiler.writeOutputs();
 
@@ -176,7 +120,7 @@ export class ProjectTools implements IMcpModule {
             : path.join(config.distDir, 'screenshots');
 
           const startTime = Date.now() - 5;
-          const captureManager = new CaptureManager(config, resolvedConfigPath);
+          const captureManager = new CaptureManager(config, resolvedConfigPath, noopLogger);
 
           if (epubChapter) {
             await captureManager.captureEpubChapter(epubChapter, resolvedOutputDir);

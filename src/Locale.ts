@@ -59,7 +59,6 @@ export class Locale {
       devServerCompiling: 'Değişiklik algılandı. Yeniden derleniyor...',
       devServerReady:
         'Önizleme sunucusu hazır. Tarayıcınızda http://localhost:{port}/ adresini açın.',
-      cliErrorFailedStartDevServer: 'Geliştirme sunucusu başlatılamadı:',
       captureStarting: 'Ekran görüntüleri üretiliyor...',
       captureSaved: 'Ekran görüntüsü şuraya kaydedildi: {path}',
       captureFailed: 'Ekran görüntüsü alınamadı: {error}',
@@ -67,19 +66,6 @@ export class Locale {
       captureEpubChapter: 'EPUB bölümü yakalanıyor: {coords}...',
       managerChapterTemplate:
         '# {title}\n\nBu bölüm {sectionNum}.{chapterNum} başlığı "{title}". İçeriği buraya yazın.\n',
-      initSuccessJson: 'book.json oluşturuldu.',
-      initSuccessChapters: 'Örnek bölüm dizinleri ve markdown dosyaları (assets/) oluşturuldu.',
-      initSuccessRun: '\nBaşarılı! Kitabı derlemek için şu komutu çalıştırın:\n  bitig build',
-      initError: 'Hata: Şablon oluşturulurken bir hata oluştu:',
-      cliErrorCompilationFailed: 'Derleme başarısız oldu:',
-      cliErrorFailedAddSection: 'Kısım eklenemedi:',
-      cliErrorFailedAddChapter: 'Bölüm eklenemedi:',
-      cliErrorFailedMoveChapter: 'Bölüm taşınamadı:',
-      cliErrorFailedDeleteChapter: 'Bölüm silinemedi:',
-      cliErrorFailedLoadStats: 'İstatistikler yüklenemedi:',
-      cliErrorFailedRunCheck: 'Tanılamalar çalıştırılamadı:',
-      cliErrorFailedPackageContext: 'Bağlam paketi oluşturulamadı:',
-      cliErrorFailedSearch: 'Arama başarısız oldu:',
 
       // Context Packager
       contextTitle: '# KİTAP YAZIM BAĞLAM PAKETİ',
@@ -191,7 +177,6 @@ export class Locale {
       devServerStarting: 'Starting development server...',
       devServerCompiling: 'Change detected. Recompiling...',
       devServerReady: 'Preview server ready. Open http://localhost:{port}/ in your browser.',
-      cliErrorFailedStartDevServer: 'Failed to start development server:',
       captureStarting: 'Generating screenshots...',
       captureSaved: 'Screenshot saved to: {path}',
       captureFailed: 'Failed to capture screenshot: {error}',
@@ -199,19 +184,6 @@ export class Locale {
       captureEpubChapter: 'Capturing EPUB chapter: {coords}...',
       managerChapterTemplate:
         '# {title}\n\nThis is chapter {sectionNum}.{chapterNum} titled "{title}". Fill in the content.\n',
-      initSuccessJson: 'book.json created.',
-      initSuccessChapters: 'Sample chapter directories and markdown files (assets/) created.',
-      initSuccessRun: '\nSuccess! To compile the book, run:\n  bitig build',
-      initError: 'Error: An error occurred while creating the template:',
-      cliErrorCompilationFailed: 'Compilation Failed:',
-      cliErrorFailedAddSection: 'Failed to add section:',
-      cliErrorFailedAddChapter: 'Failed to add chapter:',
-      cliErrorFailedMoveChapter: 'Failed to move chapter:',
-      cliErrorFailedDeleteChapter: 'Failed to delete chapter:',
-      cliErrorFailedLoadStats: 'Failed to load statistics:',
-      cliErrorFailedRunCheck: 'Diagnostics failed to run:',
-      cliErrorFailedPackageContext: 'Failed to package context:',
-      cliErrorFailedSearch: 'Search failed:',
 
       // Context Packager
       contextTitle: '# BOOK WRITING CONTEXT PACK',
@@ -324,7 +296,6 @@ export class Locale {
       devServerCompiling: 'Änderung erkannt. Recompilierung läuft...',
       devServerReady:
         'Vorschau-Server bereit. Öffnen Sie http://localhost:{port}/ in Ihrem Browser.',
-      cliErrorFailedStartDevServer: 'Fehler beim Starten des Entwicklungsservers:',
       captureStarting: 'Screenshots werden generiert...',
       captureSaved: 'Screenshot gespeichert unter: {path}',
       captureFailed: 'Fehler beim Erstellen des Screenshots: {error}',
@@ -332,20 +303,6 @@ export class Locale {
       captureEpubChapter: 'EPUB-Kapitel wird erfasst: {coords}...',
       managerChapterTemplate:
         '# {title}\n\nDies ist Kapitel {sectionNum}.{chapterNum} mit dem Titel "{title}". Fügen Sie hier den Inhalt ein.\n',
-      initSuccessJson: 'book.json erstellt.',
-      initSuccessChapters: 'Beispiel-Kapitelverzeichnisse und Markdown-Dateien (assets/) erstellt.',
-      initSuccessRun:
-        '\nErfolgreich! Führen Sie Folgendes aus, um das Buch zu kompilieren:\n  bitig build',
-      initError: 'Fehler: Bei der Erstellung der Vorlage ist ein Fehler aufgetreten:',
-      cliErrorCompilationFailed: 'Kompilierung fehlgeschlagen:',
-      cliErrorFailedAddSection: 'Abschnitt konnte nicht hinzugefügt werden:',
-      cliErrorFailedAddChapter: 'Kapitel konnte nicht hinzugefügt werden:',
-      cliErrorFailedMoveChapter: 'Kapitel konnte nicht verschoben werden:',
-      cliErrorFailedDeleteChapter: 'Kapitel konnte nicht gelöscht werden:',
-      cliErrorFailedLoadStats: 'Statistiken konnten nicht geladen werden:',
-      cliErrorFailedRunCheck: 'Diagnose konnte nicht ausgeführt werden:',
-      cliErrorFailedPackageContext: 'Kontext konnte nicht paketiert werden:',
-      cliErrorFailedSearch: 'Suche fehlgeschlagen:',
 
       // Context Packager
       contextTitle: '# BUCH-SCHREIBKONTEXT-PAKET',
@@ -465,7 +422,6 @@ export class Locale {
       devServerCompiling: 'Cambio detectado. Recompilando...',
       devServerReady:
         'Servidor de vista previa listo. Abra http://localhost:{port}/ en su navegador.',
-      cliErrorFailedStartDevServer: 'Error al iniciar el servidor de desarrollo:',
       captureStarting: 'Generando capturas de pantalla...',
       captureSaved: 'Captura de pantalla guardada en: {path}',
       captureFailed: 'Error al capturar la pantalla: {error}',
@@ -473,20 +429,6 @@ export class Locale {
       captureEpubChapter: 'Capturando capítulo de EPUB: {coords}...',
       managerChapterTemplate:
         '# {title}\n\nEste es el capítulo {sectionNum}.{chapterNum} titulado "{title}". Complete el contenido.\n',
-      initSuccessJson: 'book.json creado.',
-      initSuccessChapters:
-        'Directorios de capítulos de muestra y archivos markdown (assets/) creados.',
-      initSuccessRun: '\n¡Éxito! Para compilar el libro, ejecute:\n  bitig build',
-      initError: 'Error: Ocurrió un error al crear la plantilla:',
-      cliErrorCompilationFailed: 'Compilación fallida:',
-      cliErrorFailedAddSection: 'Error al agregar sección:',
-      cliErrorFailedAddChapter: 'Error al agregar capítulo:',
-      cliErrorFailedMoveChapter: 'Error al mover capítulo:',
-      cliErrorFailedDeleteChapter: 'Error al eliminar capítulo:',
-      cliErrorFailedLoadStats: 'Error al cargar estadísticas:',
-      cliErrorFailedRunCheck: 'Error al ejecutar diagnósticos:',
-      cliErrorFailedPackageContext: 'Error al empaquetar contexto:',
-      cliErrorFailedSearch: 'Búsqueda fallida:',
 
       // Context Packager
       contextTitle: '# PAQUETE DE CONTEXTO DE ESCRITURA DEL LIBRO',
@@ -599,7 +541,6 @@ export class Locale {
       devServerCompiling: 'Changement détecté. Recompilation...',
       devServerReady:
         'Serveur de prévisualisation prêt. Ouvrez http://localhost:{port}/ dans votre navigateur.',
-      cliErrorFailedStartDevServer: 'Échec du démarrage du serveur de développement:',
       captureStarting: "Génération des captures d'écran...",
       captureSaved: "Capture d'écran sauvegardée à l'emplacement: {path}",
       captureFailed: "Échec de la capture d'écran: {error}",
@@ -607,20 +548,6 @@ export class Locale {
       captureEpubChapter: 'Capture du chapitre EPUB: {coords}...',
       managerChapterTemplate:
         '# {title}\n\nCeci est le chapitre {sectionNum}.{chapterNum} nommé "{title}". Remplissez le contenu.\n',
-      initSuccessJson: 'book.json créé.',
-      initSuccessChapters:
-        "Répertoires de chapitres d'exemple et fichiers markdown (assets/) créés.",
-      initSuccessRun: '\nSuccès! Pour compiler le livre, lancez:\n  bitig build',
-      initError: 'Erreur: Une erreur est survenue lors de la création du modèle:',
-      cliErrorCompilationFailed: 'Échec de la compilation:',
-      cliErrorFailedAddSection: "Échec de l'ajout de la section:",
-      cliErrorFailedAddChapter: "Échec de l'ajout du chapitre:",
-      cliErrorFailedMoveChapter: 'Échec du déplacement du chapitre:',
-      cliErrorFailedDeleteChapter: 'Échec de la suppression du chapitre:',
-      cliErrorFailedLoadStats: 'Échec du chargement des statistiques:',
-      cliErrorFailedRunCheck: "Échec de l'exécution des diagnostics:",
-      cliErrorFailedPackageContext: "Échec de l'empaquetage du contexte:",
-      cliErrorFailedSearch: 'Échec de la recherche:',
 
       // Context Packager
       contextTitle: "# PACK DE CONTEXTE D'ÉCRITURE DU LIVRE",

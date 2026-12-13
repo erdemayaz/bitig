@@ -3,7 +3,7 @@ import { BookCompiler } from '../../BookCompiler';
 import { BookManager } from '../../BookManager';
 import { BookLinter } from '../../BookLinter';
 import { BookSearcher } from '../../BookSearcher';
-import { Locale } from '../../Locale';
+import { CliLocale } from '../CliLocale';
 import { CliArgs } from '../types';
 import { getConfigPath, loadConfig, parseCoords } from '../helpers';
 
@@ -27,7 +27,7 @@ export function handleAddSection(cliArgs: CliArgs): void {
   } catch (error) {
     const err = error as Error;
     const lang = config ? config.language : 'tr';
-    console.error(Locale.get('cliErrorFailedAddSection', lang), err.message);
+    console.error(CliLocale.get('cliErrorFailedAddSection', lang), err.message);
     process.exit(1);
   }
 }
@@ -58,7 +58,7 @@ export function handleAddChapter(cliArgs: CliArgs): void {
   } catch (error) {
     const err = error as Error;
     const lang = config ? config.language : 'tr';
-    console.error(Locale.get('cliErrorFailedAddChapter', lang), err.message);
+    console.error(CliLocale.get('cliErrorFailedAddChapter', lang), err.message);
     process.exit(1);
   }
 }
@@ -88,7 +88,7 @@ export function handleMoveChapter(cliArgs: CliArgs): void {
   } catch (error) {
     const err = error as Error;
     const lang = config ? config.language : 'tr';
-    console.error(Locale.get('cliErrorFailedMoveChapter', lang), err.message);
+    console.error(CliLocale.get('cliErrorFailedMoveChapter', lang), err.message);
     process.exit(1);
   }
 }
@@ -113,7 +113,7 @@ export function handleDeleteChapter(cliArgs: CliArgs): void {
   } catch (error) {
     const err = error as Error;
     const lang = config ? config.language : 'tr';
-    console.error(Locale.get('cliErrorFailedDeleteChapter', lang), err.message);
+    console.error(CliLocale.get('cliErrorFailedDeleteChapter', lang), err.message);
     process.exit(1);
   }
 }
@@ -138,24 +138,24 @@ export function handleStats(cliArgs: CliArgs): void {
 
     console.log(`
 ============================================================
-${Locale.get('statsReportTitle', lang)}: "${metadata.book.title}"
+${CliLocale.get('statsReportTitle', lang)}: "${metadata.book.title}"
 ============================================================
-${Locale.get('statsAuthor', lang)}:             ${metadata.book.author}
-${Locale.get('statsSubtitle', lang)}:           ${metadata.book.subtitle || 'N/A'}
-${Locale.get('statsTheme', lang)}:              ${metadata.book.theme}
+${CliLocale.get('statsAuthor', lang)}:             ${metadata.book.author}
+${CliLocale.get('statsSubtitle', lang)}:           ${metadata.book.subtitle || 'N/A'}
+${CliLocale.get('statsTheme', lang)}:              ${metadata.book.theme}
 
-${Locale.get('statsDraftStats', lang)}
-${Locale.get('statsTotalSections', lang)}:     ${metadata.stats.totalSections}
-${Locale.get('statsTotalChapters', lang)}:     ${metadata.stats.totalChapters}
-${Locale.get('statsTotalWords', lang)}:        ${metadata.stats.totalWords}
-${Locale.get('statsTotalChars', lang)}:   ${metadata.stats.totalCharacters}
-${Locale.get('statsEstReadingTime', lang, { time: metadata.stats.estimatedReadTimeMinutes })}
+${CliLocale.get('statsDraftStats', lang)}
+${CliLocale.get('statsTotalSections', lang)}:     ${metadata.stats.totalSections}
+${CliLocale.get('statsTotalChapters', lang)}:     ${metadata.stats.totalChapters}
+${CliLocale.get('statsTotalWords', lang)}:        ${metadata.stats.totalWords}
+${CliLocale.get('statsTotalChars', lang)}:   ${metadata.stats.totalCharacters}
+${CliLocale.get('statsEstReadingTime', lang, { time: metadata.stats.estimatedReadTimeMinutes })}
 
-${Locale.get('statsStructureBreakdown', lang)}`);
+${CliLocale.get('statsStructureBreakdown', lang)}`);
 
     metadata.structure.forEach((sec: any) => {
       console.log(
-        Locale.get('statsSectionLabel', lang, {
+        CliLocale.get('statsSectionLabel', lang, {
           num: sec.sectionNum,
           title: sec.title,
           count: sec.chaptersCount
@@ -163,7 +163,7 @@ ${Locale.get('statsStructureBreakdown', lang)}`);
       );
       sec.chapters.forEach((chap: any) => {
         console.log(
-          Locale.get('statsChapterLabel', lang, {
+          CliLocale.get('statsChapterLabel', lang, {
             sec: sec.sectionNum,
             chap: chap.chapterNum,
             title: chap.title,
@@ -176,7 +176,7 @@ ${Locale.get('statsStructureBreakdown', lang)}`);
   } catch (error) {
     const err = error as Error;
     const lang = config ? config.language : 'tr';
-    console.error(Locale.get('cliErrorFailedLoadStats', lang), err.message);
+    console.error(CliLocale.get('cliErrorFailedLoadStats', lang), err.message);
     process.exit(1);
   }
 }
@@ -192,11 +192,11 @@ export function handleCheck(cliArgs: CliArgs): void {
     const linter = new BookLinter(compiler);
     const lang = config.language;
 
-    console.log(Locale.get('checkRunning', lang));
+    console.log(CliLocale.get('checkRunning', lang));
     const messages = linter.runAllChecks();
 
     if (messages.length === 0) {
-      console.log(Locale.get('checkClean', lang));
+      console.log(CliLocale.get('checkClean', lang));
       return;
     }
 
@@ -212,14 +212,14 @@ export function handleCheck(cliArgs: CliArgs): void {
       console.log(`${badge} ${msg.file}${lineInfo} - ${msg.message}`);
     });
 
-    console.log(Locale.get('checkFinished', lang, { errors, warnings }));
+    console.log(CliLocale.get('checkFinished', lang, { errors, warnings }));
     if (errors > 0) {
       process.exit(1);
     }
   } catch (error) {
     const err = error as Error;
     const lang = config ? config.language : 'tr';
-    console.error(Locale.get('cliErrorFailedRunCheck', lang), err.message);
+    console.error(CliLocale.get('cliErrorFailedRunCheck', lang), err.message);
     process.exit(1);
   }
 }
@@ -243,15 +243,15 @@ export function handleSearch(cliArgs: CliArgs): void {
     const searcher = new BookSearcher(compiler);
     const lang = config.language;
 
-    console.log(Locale.get('searchRunning', lang, { query }));
+    console.log(CliLocale.get('searchRunning', lang, { query }));
     const results = searcher.search(query);
 
     if (results.length === 0) {
-      console.log(Locale.get('searchNoMatches', lang));
+      console.log(CliLocale.get('searchNoMatches', lang));
       return;
     }
 
-    console.log(Locale.get('searchFoundMatches', lang, { count: results.length }));
+    console.log(CliLocale.get('searchFoundMatches', lang, { count: results.length }));
     results.forEach((res) => {
       console.log(`\n${res.file}:${res.lineNumber} [${res.chapterTitle}]`);
       console.log(`   > ${res.lineContent}`);
@@ -259,7 +259,7 @@ export function handleSearch(cliArgs: CliArgs): void {
   } catch (error) {
     const err = error as Error;
     const lang = config ? config.language : 'tr';
-    console.error(Locale.get('cliErrorFailedSearch', lang), err.message);
+    console.error(CliLocale.get('cliErrorFailedSearch', lang), err.message);
     process.exit(1);
   }
 }
