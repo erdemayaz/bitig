@@ -182,7 +182,7 @@ Memory / Learning Options:
   --clear                        Clear memory for specified scope.
 
 Diagnostics / Quality Scoring Options:
-  --file <path>                  Path to the temporary AI diagnostics JSON file for analyze:report.
+  --file <path>                  Path to a custom guidelines template (analyze:init) or AI evaluation JSON (analyze:report).
 
 MCP Server Options:
   --transport <stdio|http>       Transport mode (default: stdio).
@@ -207,7 +207,7 @@ export function showVersion(): void {
       const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
       console.log(`bitig v${pkg.version}`);
     } else {
-      console.log('bitig v1.0.3');
+      console.log('bitig v2.0.0');
     }
   } catch (_e) {
     console.log('bitig v1.0.3');

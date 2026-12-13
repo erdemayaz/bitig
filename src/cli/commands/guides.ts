@@ -99,11 +99,12 @@ Welcome to Bitig! This guide details the workflow steps to write, refine, and co
 
 6. COMPILING & PUBLISHING
    Generate your final distribution formats inside the 'dist/' folder:
-     bitig build
+     bitig build [--no-pdf] [--epub | --no-epub] [-t <theme>] [-o <name>] [-d <dir>]
    This compiles:
      - <bookName>.md: Assembled manuscript with shifted headers and applied citation superscripts.
      - <bookName>.html: Print-styled HTML layout.
      - <bookName>.pdf: Print-ready A4 PDF with covers and page-number aligned TOC (requires Puppeteer).
+     - <bookName>.epub: Optional EPUB 3 package (opt-in via --epub or "epub": true in book.json).
      - book-metadata.json: Comprehensive structural metadata and chapter summaries for AI search/indexing.
 
 7. LOCAL PREVIEW
@@ -115,8 +116,9 @@ Welcome to Bitig! This guide details the workflow steps to write, refine, and co
      bitig update:metadata <secNum>.<chapNum> [--synopsis "<text>"] [--title "<title>"]
 
 9. VISUAL SCREENSHOT CAPTURE
-   Capture PNG screenshots of PDF pages or specific HTML sections/chapters:
-     bitig capture [--page <number>] [--range <start>-<end>] [--coords <coords>] [--selector <selector>] [--output-dir <dir>]
+   Capture PNG screenshots of PDF pages, HTML regions, or on-the-fly EPUB chapters:
+     bitig capture [--page <number>] [--range <start>-<end>] [--coords <coords>] [--selector <selector>] [--epub-chapter <coords>] [--output-dir <dir>]
+   Note: PDF/HTML options require running 'bitig build' first; --epub-chapter renders XHTML on-the-fly with no .epub file required.
 
 10. SEMANTIC DIAGNOSTICS & QUALITY SCORING
    Facilitate AI-driven quality and consistency evaluations based on customizable rubrics:
@@ -126,6 +128,12 @@ Welcome to Bitig! This guide details the workflow steps to write, refine, and co
        Combines the target chapter manuscript with the quality guidelines into a single package.
      - bitig analyze:report <secNum>.<chapNum> --file <tempJsonPath>
        Renders a zero-dependency ASCII table scoring report from an AI evaluation JSON output, and logs the report permanently under 'diagnostics/'.
+
+11. MCP SERVER (AI AGENT INTEGRATION)
+   Start the built-in Model Context Protocol (MCP) server (exposes 16 tools, 4 resources, 1 prompt):
+     - Local stdio (default): bitig mcp
+     - Streamable HTTP: BITIG_MCP_TOKEN=secret bitig mcp --transport http --host 0.0.0.0 --port 3001 --root /path/to/book
+   Security Note: If --token / BITIG_MCP_TOKEN is omitted in HTTP mode, /mcp endpoints accept unauthenticated requests. Always set a token on non-loopback hosts.
 
 For detailed command options, run:
   bitig --help
@@ -139,11 +147,11 @@ For detailed semantic diagnostics workflow and JSON schemas, run:
 
 book.json is the central configuration file of your book project. It governs both structural properties and visual styling.
 
-### 1. Structural Configuration Options
+### 1. Structural & Publishing Configuration Options
 
 * title: (Required) The primary title of the book.
 * subtitle: (Optional) The subtitle of the book.
-* author: (Optional) The author's name.
+* author: (Optional) The author's name (default: "Anonymous").
 * description: (Optional) A brief summary of the book.
 * assetsDir: (Required) Path to the manuscript directory (default: "./assets").
 * distDir: (Required) Path to the output directory (default: "./dist").
@@ -151,10 +159,13 @@ book.json is the central configuration file of your book project. It governs bot
 * epilogueFile: (Optional) Epilogue markdown file (default: "epilogue.md").
 * bibliographyFile: (Optional) Bibliography markdown file (default: "bibliography.md").
 * pdf: (Optional) Enable/disable PDF compilation (default: true).
-* language: (Optional) Locale of the book (default: "tr", supported: "tr", "en", "de", "es", "fr").
+* epub: (Optional) Enable/disable EPUB 3 compilation (default: false, opt-in).
+* language: (Optional) Locale of the book (supported: "en", "tr", "de", "es", "fr"). Note: 'bitig init' generates "en", while BookConfig falls back to "tr" if omitted.
 * sectionTitles: (Optional) Section folder to header title mappings.
+* sectionHeaderStyle: (Optional) "combined" | "split" | "title-only" | "hidden" (default: "combined").
 * citations: (Optional) Rules for auto-replacement of citations.
 * synopses: (Optional) Chapter summaries coordinate map (e.g. {"1.1": "summary"}).
+* isbn, publisher, publishDate, copyright: (Optional) Publishing and legal metadata rendered on the copyright page and embedded in HTML/EPUB metadata.
 
 ### 2. Styling & Layout Customization
 
