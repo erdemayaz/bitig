@@ -2,7 +2,7 @@ import * as path from 'path';
 import { BookConfig } from '../../BookConfig';
 import { BookCompiler } from '../../BookCompiler';
 import { BookManager } from '../../BookManager';
-import { Locale } from '../../Locale';
+import { CliLocale } from '../CliLocale';
 import { DevServer } from '../../DevServer';
 import { CaptureManager } from '../../CaptureManager';
 import { CliArgs } from '../types';
@@ -14,15 +14,15 @@ import { getConfigPath, loadConfig } from '../helpers';
 export function handleInit(): void {
   try {
     BookManager.initProject(process.cwd());
-    console.log(Locale.get('initSuccessJson', 'en'));
-    console.log(Locale.get('initSuccessChapters', 'en'));
-    console.log(Locale.get('initSuccessRun', 'en'));
+    console.log(CliLocale.get('initSuccessJson', 'en'));
+    console.log(CliLocale.get('initSuccessChapters', 'en'));
+    console.log(CliLocale.get('initSuccessRun', 'en'));
   } catch (error) {
     const err = error as Error;
     if (err.message.includes('already exists')) {
       console.error('Error: A book.json file already exists in this directory!');
     } else {
-      console.error(Locale.get('initError', 'en'), err.message);
+      console.error(CliLocale.get('initError', 'en'), err.message);
     }
     process.exit(1);
   }
@@ -45,18 +45,18 @@ export async function handleBuild(cliArgs: CliArgs): Promise<void> {
     const compiler = new BookCompiler(config);
     const lang = config.language;
 
-    console.log(Locale.get('buildLoadingConfig', lang));
-    console.log(Locale.get('buildScanning', lang));
+    console.log(CliLocale.get('buildLoadingConfig', lang));
+    console.log(CliLocale.get('buildScanning', lang));
     compiler.scanAndLoad();
 
-    console.log(Locale.get('buildCompiling', lang));
+    console.log(CliLocale.get('buildCompiling', lang));
     await compiler.writeOutputs();
 
-    console.log(Locale.get('buildSuccess', lang));
+    console.log(CliLocale.get('buildSuccess', lang));
   } catch (error) {
     const err = error as Error;
     const lang = config ? config.language : 'tr';
-    console.error(Locale.get('cliErrorCompilationFailed', lang), err.message);
+    console.error(CliLocale.get('cliErrorCompilationFailed', lang), err.message);
     process.exit(1);
   }
 }
@@ -86,7 +86,7 @@ export async function handleDev(cliArgs: CliArgs): Promise<void> {
   } catch (error) {
     const err = error as Error;
     const lang = config ? config.language : 'tr';
-    console.error(Locale.get('cliErrorFailedStartDevServer', lang), err.message);
+    console.error(CliLocale.get('cliErrorFailedStartDevServer', lang), err.message);
     process.exit(1);
   }
 }

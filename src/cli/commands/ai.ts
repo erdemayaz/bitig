@@ -4,7 +4,7 @@ import { BookCompiler } from '../../BookCompiler';
 import { ContextPackager } from '../../ContextPackager';
 import { MemoryManager } from '../../MemoryManager';
 import { DiagnosticsManager } from '../../DiagnosticsManager';
-import { Locale } from '../../Locale';
+import { CliLocale } from '../CliLocale';
 import { CliArgs } from '../types';
 import { loadConfig, parseCoords } from '../helpers';
 
@@ -28,7 +28,7 @@ export function handleContext(cliArgs: CliArgs): void {
     const compiler = new BookCompiler(config);
     const packager = new ContextPackager(compiler);
 
-    console.log(Locale.get('buildScanning', config.language));
+    console.log(CliLocale.get('buildScanning', config.language));
 
     let activeMemoryLayers = ['global', 'section', 'chapter'];
     if (cliArgs.memory !== undefined) {
@@ -48,7 +48,7 @@ export function handleContext(cliArgs: CliArgs): void {
   } catch (error) {
     const err = error as Error;
     const lang = config ? config.language : 'tr';
-    console.error(Locale.get('cliErrorFailedPackageContext', lang), err.message);
+    console.error(CliLocale.get('cliErrorFailedPackageContext', lang), err.message);
     process.exit(1);
   }
 }
