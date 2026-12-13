@@ -15,7 +15,13 @@ Bitig is a structured, type-safe TypeScript command-line tool designed for autho
 
 ## Getting Started
 
-To initialize a template book structure in your current working directory, run:
+Install globally for CLI usage or as a project dependency for the TypeScript SDK:
+
+```bash
+npm install @erdemayaz/bitig
+```
+
+To initialize a minimal book structure in your current working directory, run:
 
 ```bash
 bitig init
@@ -23,9 +29,8 @@ bitig init
 
 This creates:
 
-- `book.json`: Configuration for titles, authors, styling, sections, and automated citations.
-- `assets/`: Folders for chapters and sections (e.g. `section-0/0.1.md`, `section-1/1.1.md`).
-- `assets/epilogue.md` and `assets/bibliography.md`: Placeholder markdown files.
+- `book.json`: Minimal English configuration (`Untitled Book`, `language: "en"`, `sectionTitles`, etc.).
+- `assets/section-1/1.1.md`: Initial chapter markdown file (`# Chapter 1`).
 
 ---
 
@@ -364,3 +369,78 @@ By pointing `customThemePath` to a local CSS file (e.g. `"./custom.css"`), you c
     margin: 1.5em 0;
   }
   ```
+
+---
+
+## Programmatic Usage (TypeScript SDK)
+
+Bitig's core engine is decoupled from both the CLI and the MCP server, allowing you to embed it directly in Node.js / TypeScript applications, desktop studios, or custom agent pipelines.
+
+### 1. Initialize & Compile a Book
+
+```typescript
+import { BookConfig, BookCompiler, BookManager, noopLogger } from '@erdemayaz/bitig';
+
+// Initialize a minimal project on disk
+BookManager.initProject('./my-book', {
+  title: 'My Technical Book',
+  author: 'Ada Lovelace',
+  language: 'en'
+});
+
+// Load configuration (or instantiate `new BookConfig({ ... })` in memory)
+const config = BookConfig.loadFromFile('./my-book/book.json');
+
+// Pass `noopLogger` (or a custom `ILogger`) to control or silence console output
+const compiler = new BookCompiler(config, noopLogger);
+compiler.scanAndLoad();
+await compiler.writeOutputs();
+```
+
+### 2. Custom `ILogger` Injection
+
+Core classes (`BookCompiler`, `BookManager`, `CaptureManager`, `DiagnosticsManager`, `StyleManager`, `MemoryManager`, `DevServer`) accept an optional `ILogger` (`info`, `warn`, `error`) as their last constructor argument. By default they use `consoleLogger`.
+
+```typescript
+import { BookManager, BookConfig, ILogger } from '@erdemayaz/bitig';
+
+const customLogger: ILogger = {
+  info: (msg) => myAppLog('info', msg),
+  warn: (msg) => myAppLog('warn', msg),
+  error: (msg) => myAppLog('error', msg)
+};
+
+const config = BookConfig.loadFromFile('./my-book/book.json');
+const manager = new BookManager(config, './my-book/book.json', customLogger);
+manager.addSection(2, 'Architecture');
+```
+
+### 3. Linting, Context Packaging & Structured Diagnostics
+
+```typescript
+import {
+  BookConfig,
+  BookCompiler,
+  BookLinter,
+  ContextPackager,
+  DiagnosticsManager,
+  noopLogger
+} from '@erdemayaz/bitig';
+
+const config = BookConfig.loadFromFile('./my-book/book.json');
+const compiler = new BookCompiler(config, noopLogger);
+
+// Static checks
+const issues = new BookLinter(compiler).runAllChecks();
+
+// RAG context pack for chapter 1.1
+const contextPack = new ContextPackager(compiler).packageContextFor(1, 1);
+
+// Structured diagnostics without printing ASCII tables to stdout
+const diagnostics = new DiagnosticsManager(compiler, noopLogger);
+diagnostics.initGuidelines();
+const { logPath, report, formattedTable } = diagnostics.reportDiagnosticsData(1, 1, {
+  scores: { AccuracyAndVeracity: 95, ReadabilityAndMechanics: 90 },
+  feedback: 'Clear and concise.'
+});
+```
