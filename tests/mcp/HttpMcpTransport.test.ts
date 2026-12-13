@@ -173,7 +173,11 @@ describe('McpTransportFactory & Transports', () => {
 
     try {
       await stdio.start();
+      // Second start() should keep originalConsoleLog intact
+      await stdio.start();
       expect(console.log).toBe(console.error);
+      await stdio.stop();
+      // Second stop() should be a safe no-op
       await stdio.stop();
       expect(console.log).toBe(originalLog);
     } finally {
@@ -304,9 +308,62 @@ describe('McpTransportFactory & Transports', () => {
         process.nextTick(() => fakeServer.emit('error', new Error('EADDRINUSE')));
       }) as any);
       await expect(transport.start()).rejects.toThrow('EADDRINUSE');
+
+      // Verify close error propagation
+      fakeServer.close.mockImplementationOnce(((cb: (err?: Error) => void) => {
+        cb(new Error('close failure'));
+      }) as any);
+      await expect(transport.stop()).rejects.toThrow('close failure');
     } finally {
       createServerSpy.mockRestore();
       logSpy.mockRestore();
     }
+  });
+
+  it('should cover edge-case branches: missing url, array session header, non-Error throws, and headersSent', async () => {
+    const transport = new HttpMcpTransport(
+      () => {
+        throw 'string-error'; // eslint-disable-line no-throw-literal
+      },
+      { host: '127.0.0.1', port: 3001 }
+    );
+
+    // Missing req.url defaults to '/' -> 404
+    const noUrlRes = createMockResponse();
+    await transport.handleHttpRequest(
+      { method: 'GET', headers: {} } as http.IncomingMessage,
+      noUrlRes.res
+    );
+    expect(noUrlRes.getStatus()).toBe(404);
+
+    // Array mcp-session-id header -> 404 unknown session
+    const arrayHeaderRes = createMockResponse();
+    await transport.handleHttpRequest(
+      {
+        url: '/mcp',
+        method: 'POST',
+        headers: { 'mcp-session-id': ['missing-arr-id'] }
+      } as unknown as http.IncomingMessage,
+      arrayHeaderRes.res
+    );
+    expect(arrayHeaderRes.getStatus()).toBe(404);
+
+    // Non-Error throw -> 500 with String(error)
+    const nonErrRes = createMockResponse();
+    await transport.handleHttpRequest(
+      createMockRequest('/mcp', 'POST', { host: '127.0.0.1:3001' }),
+      nonErrRes.res
+    );
+    expect(nonErrRes.getStatus()).toBe(500);
+    expect(JSON.parse(nonErrRes.getBody())).toEqual({ error: 'string-error' });
+
+    // Error when headersSent is already true -> should not call writeHead(500)
+    const sentRes = createMockResponse();
+    sentRes.res.writeHead(200);
+    await transport.handleHttpRequest(
+      createMockRequest('/mcp', 'POST', { host: '127.0.0.1:3001' }),
+      sentRes.res
+    );
+    expect(sentRes.getStatus()).toBe(200);
   });
 });
