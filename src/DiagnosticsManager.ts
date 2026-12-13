@@ -23,7 +23,7 @@ export class DiagnosticsManager {
     this.compiler = compiler;
   }
 
-  private getGuidelinesPath(): string {
+  public getGuidelinesPath(): string {
     const projectDir = path.dirname(this.compiler.config.assetsDir);
     return path.join(projectDir, 'quality-guidelines.json');
   }
