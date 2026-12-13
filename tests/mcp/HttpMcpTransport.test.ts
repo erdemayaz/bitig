@@ -6,17 +6,28 @@ import { McpTransportFactory } from '../../src/mcp/McpTransportFactory';
 import { HttpMcpTransport } from '../../src/mcp/transports/HttpMcpTransport';
 import { StdioMcpTransport } from '../../src/mcp/transports/StdioMcpTransport';
 
+function createMockRequest(
+  url: string,
+  method: string,
+  headers: Record<string, string> = {}
+): http.IncomingMessage {
+  return { url, method, headers } as unknown as http.IncomingMessage;
+}
+
 function createMockResponse() {
   let statusCode = 200;
   let headers: Record<string, string> = {};
   let body = '';
+  let headersSent = false;
 
   const res = {
-    headersSent: false,
+    get headersSent() {
+      return headersSent;
+    },
     writeHead: jest.fn((code: number, hdrs?: Record<string, string>) => {
       statusCode = code;
       if (hdrs) headers = hdrs;
-      res.headersSent = true;
+      headersSent = true;
       return res;
     }),
     end: jest.fn((chunk?: string) => {
@@ -122,14 +133,10 @@ describe('McpTransportFactory & Transports', () => {
     // Valid token with unknown session ID -> 404
     const unknownSessionRes = createMockResponse();
     await transport.handleHttpRequest(
-      {
-        url: '/mcp',
-        method: 'POST',
-        headers: {
-          authorization: 'Bearer secret-token',
-          'mcp-session-id': 'nonexistent-id'
-        }
-      } as http.IncomingMessage,
+      createMockRequest('/mcp', 'POST', {
+        authorization: 'Bearer secret-token',
+        'mcp-session-id': 'nonexistent-id'
+      }),
       unknownSessionRes.res
     );
     expect(unknownSessionRes.getStatus()).toBe(404);
