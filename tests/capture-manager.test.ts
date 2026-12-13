@@ -1,10 +1,15 @@
-import puppeteer from 'puppeteer';
 import * as fs from 'fs';
 import * as path from 'path';
 import { CaptureManager } from '../src/capture-manager';
 import { BookConfig } from '../src/book-config';
 
-jest.mock('puppeteer');
+const mockLaunch = jest.fn();
+
+jest.mock('../src/puppeteer-loader', () => ({
+  loadPuppeteer: jest.fn(async () => ({
+    launch: (...args: unknown[]) => mockLaunch(...args)
+  }))
+}));
 
 const testDir = path.resolve(__dirname, 'temp-capture-test');
 
@@ -85,7 +90,7 @@ describe('CaptureManager', () => {
       newPage: jest.fn().mockResolvedValue(mockPage),
       close: jest.fn().mockResolvedValue(undefined)
     };
-    (puppeteer.launch as jest.Mock).mockResolvedValue(mockBrowser);
+    mockLaunch.mockResolvedValue(mockBrowser);
     return { mockBrowser, mockPage };
   }
 
@@ -113,7 +118,7 @@ describe('CaptureManager', () => {
 
     expect(mockPage.setContent).toHaveBeenCalledWith(
       expect.stringContaining('Intro'),
-      expect.objectContaining({ waitUntil: 'networkidle0' })
+      expect.objectContaining({ waitUntil: 'load' })
     );
     expect(mockPage.$).toHaveBeenCalledWith('.chapter-container[data-coords="1.1"]');
     expect(mockElement.screenshot).toHaveBeenCalled();
@@ -319,7 +324,7 @@ describe('CaptureManager', () => {
 
     expect(mockPage.setContent).toHaveBeenCalledWith(
       expect.stringContaining('Title'),
-      expect.objectContaining({ waitUntil: 'networkidle0' })
+      expect.objectContaining({ waitUntil: 'load' })
     );
     expect(mockPage.setContent).toHaveBeenCalledWith(
       expect.stringContaining('style'),

@@ -1,7 +1,12 @@
 import { PdfCompiler } from '../src/pdf-compiler';
-import puppeteer from 'puppeteer';
 
-jest.mock('puppeteer');
+const mockLaunch = jest.fn();
+
+jest.mock('../src/puppeteer-loader', () => ({
+  loadPuppeteer: jest.fn(async () => ({
+    launch: (...args: unknown[]) => mockLaunch(...args)
+  }))
+}));
 
 describe('PdfCompiler', () => {
   beforeEach(() => {
@@ -21,12 +26,12 @@ describe('PdfCompiler', () => {
       close: mockClose
     };
 
-    (puppeteer.launch as jest.Mock).mockResolvedValue(mockBrowser);
+    mockLaunch.mockResolvedValue(mockBrowser);
 
     const compiler = new PdfCompiler();
     const result = await compiler.compileToPdf('<html></html>', 'output.pdf');
 
-    expect(puppeteer.launch).toHaveBeenCalledWith(
+    expect(mockLaunch).toHaveBeenCalledWith(
       expect.objectContaining({
         headless: true
       })
@@ -35,7 +40,7 @@ describe('PdfCompiler', () => {
     expect(mockSetContent).toHaveBeenCalledWith(
       '<html></html>',
       expect.objectContaining({
-        waitUntil: 'networkidle0'
+        waitUntil: 'load'
       })
     );
     expect(mockPdf).toHaveBeenCalledWith(
@@ -50,7 +55,7 @@ describe('PdfCompiler', () => {
   });
 
   it('should throw an error and close browser if puppeteer launch fails', async () => {
-    (puppeteer.launch as jest.Mock).mockRejectedValue(new Error('launch error'));
+    mockLaunch.mockRejectedValue(new Error('launch error'));
 
     const compiler = new PdfCompiler();
     await expect(compiler.compileToPdf('<html></html>', 'output.pdf')).rejects.toThrow(

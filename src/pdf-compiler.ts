@@ -1,6 +1,6 @@
-import puppeteer from 'puppeteer';
 import * as path from 'path';
 import { PdfCompileFailedError } from './errors';
+import { loadPuppeteer } from './puppeteer-loader';
 
 export class PdfCompiler {
   /**
@@ -15,6 +15,7 @@ export class PdfCompiler {
     let browser = null;
 
     try {
+      const puppeteer = await loadPuppeteer();
       browser = await puppeteer.launch({
         headless: true,
         args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-web-security']
@@ -24,7 +25,7 @@ export class PdfCompiler {
 
       // Set the content of the page
       await page.setContent(htmlContent, {
-        waitUntil: 'networkidle0' // waits for @import fonts and stylesheets to load
+        waitUntil: 'load'
       });
 
       // Render the PDF

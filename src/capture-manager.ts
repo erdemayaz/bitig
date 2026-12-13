@@ -1,4 +1,3 @@
-import puppeteer from 'puppeteer';
 import * as fs from 'fs';
 import * as path from 'path';
 import { BookConfig } from './book-config';
@@ -12,6 +11,7 @@ import {
   InvalidCoordinatesError,
   SelectorNotFoundError
 } from './errors';
+import { loadPuppeteer } from './puppeteer-loader';
 
 export class CaptureManager {
   private config: BookConfig;
@@ -71,13 +71,17 @@ export class CaptureManager {
 
     let browser = null;
     try {
+      const puppeteer = await loadPuppeteer();
       browser = await puppeteer.launch({
         headless: true,
         args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-web-security']
       });
       const page = await browser.newPage();
       page.on('console', (msg) => this.logger.info(`PAGE LOG: ${msg.text()}`));
-      page.on('pageerror', (err) => this.logger.info(`PAGE ERROR: ${err.message}`));
+      page.on('pageerror', (err) => {
+        const message = err instanceof Error ? err.message : String(err);
+        this.logger.info(`PAGE ERROR: ${message}`);
+      });
 
       if (isPdfCapture) {
         // PDF-based capture using browser-side PDF.js
@@ -181,7 +185,7 @@ export class CaptureManager {
       } else {
         // HTML-based selector or coords capture
         const htmlContent = fs.readFileSync(htmlPath, 'utf8');
-        await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
+        await page.setContent(htmlContent, { waitUntil: 'load' });
 
         let selector = '';
         let fileSuffix = '';
@@ -311,12 +315,13 @@ export class CaptureManager {
 
     let browser = null;
     try {
+      const puppeteer = await loadPuppeteer();
       browser = await puppeteer.launch({
         headless: true,
         args: ['--no-sandbox', '--disable-setuid-sandbox']
       });
       const page = await browser.newPage();
-      await page.setContent(processedXhtml, { waitUntil: 'networkidle0' });
+      await page.setContent(processedXhtml, { waitUntil: 'load' });
 
       const destPath = path.join(outputDir, `epub-chapter-${coords.replace('.', '-')}.png`);
       await page.screenshot({ path: destPath, fullPage: true });
