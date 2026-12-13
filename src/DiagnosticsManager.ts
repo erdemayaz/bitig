@@ -155,12 +155,6 @@ ${targetChapter.rawContent}
       throw new Error(`Temporary diagnostics file not found: ${tempFilePath}`);
     }
 
-    const guidelinesPath = this.getGuidelinesPath();
-    if (!fs.existsSync(guidelinesPath)) {
-      throw new Error(`Quality guidelines not found. Run 'bitig analyze:init' first.`);
-    }
-
-    const guidelines: QualityGuidelines = JSON.parse(fs.readFileSync(guidelinesPath, 'utf8'));
     const tempContent = fs.readFileSync(tempFilePath, 'utf8');
     let agentResult: DiagnosticResult;
     try {
@@ -169,7 +163,37 @@ ${targetChapter.rawContent}
       throw new Error(`Failed to parse temporary diagnostics file. Must be valid JSON.`);
     }
 
-    if (!agentResult.scores) {
+    this.reportDiagnosticsData(sectionNum, chapterNum, agentResult);
+  }
+
+  /**
+   * Computes weighted diagnostic scores, prints the ASCII report, saves the log file,
+   * and returns the structured report object.
+   */
+  public reportDiagnosticsData(
+    sectionNum: number,
+    chapterNum: number,
+    agentResult: DiagnosticResult
+  ): {
+    logPath: string;
+    report: {
+      timestamp: string;
+      chapter: string;
+      projectType: string;
+      scores: Record<string, number>;
+      finalScore: number;
+      feedback: string;
+      weightsUsed: Record<string, number>;
+    };
+  } {
+    const guidelinesPath = this.getGuidelinesPath();
+    if (!fs.existsSync(guidelinesPath)) {
+      throw new Error(`Quality guidelines not found. Run 'bitig analyze:init' first.`);
+    }
+
+    const guidelines: QualityGuidelines = JSON.parse(fs.readFileSync(guidelinesPath, 'utf8'));
+
+    if (!agentResult || !agentResult.scores) {
       throw new Error(`Temporary diagnostics file is missing "scores" object.`);
     }
 
@@ -261,5 +285,7 @@ ${targetChapter.rawContent}
 
     fs.writeFileSync(logPath, JSON.stringify(finalReport, null, 2), 'utf8');
     console.log(`Diagnostic report saved to: ${logPath}`);
+
+    return { logPath, report: finalReport };
   }
 }
