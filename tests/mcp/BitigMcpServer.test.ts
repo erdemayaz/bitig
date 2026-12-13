@@ -3,6 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { CaptureManager } from '../../src/CaptureManager';
 import { BitigMcpServer } from '../../src/mcp/BitigMcpServer';
 import { WorkspaceResolver } from '../../src/mcp/WorkspaceResolver';
 import { ProjectTools } from '../../src/mcp/modules/ProjectTools';
@@ -168,5 +169,141 @@ describe('BitigMcpServer (Modules Integration)', () => {
     });
     expect(errRes.isError).toBe(true);
     expect((errRes.content as any)[0].text).toContain('Access denied');
+  });
+
+  it('should handle move-chapter, delete-chapter, and validation errors in structure/init/learn tools', async () => {
+    await client.callTool({
+      name: 'bitig-init',
+      arguments: { title: 'Structure Book', language: 'en' }
+    });
+
+    // Duplicate init should return isError: true
+    const dupInit = await client.callTool({
+      name: 'bitig-init',
+      arguments: { title: 'Duplicate' }
+    });
+    expect(dupInit.isError).toBe(true);
+    expect((dupInit.content as any)[0].text).toContain('already exists');
+
+    // update-metadata without title or synopsis should return isError: true
+    const badMeta = await client.callTool({
+      name: 'bitig-update-metadata',
+      arguments: { sectionNum: 1, chapterNum: 1 }
+    });
+    expect(badMeta.isError).toBe(true);
+
+    // Move 1.1 -> 1.2 and verify filesystem
+    const moveRes = await client.callTool({
+      name: 'bitig-move-chapter',
+      arguments: { fromSection: 1, fromChapter: 1, toSection: 1, toChapter: 2 }
+    });
+    expect(moveRes.isError).toBeFalsy();
+    expect(fs.existsSync(path.join(tempRoot, 'assets/section-1/1.2.md'))).toBe(true);
+    expect(fs.existsSync(path.join(tempRoot, 'assets/section-1/1.1.md'))).toBe(false);
+
+    // Delete 1.2 and verify filesystem
+    const delRes = await client.callTool({
+      name: 'bitig-delete-chapter',
+      arguments: { sectionNum: 1, chapterNum: 2 }
+    });
+    expect(delRes.isError).toBeFalsy();
+    expect(fs.existsSync(path.join(tempRoot, 'assets/section-1/1.2.md'))).toBe(false);
+
+    // Learn without action should return isError: true
+    const badLearn = await client.callTool({
+      name: 'bitig-learn',
+      arguments: { scope: 'global' }
+    });
+    expect(badLearn.isError).toBe(true);
+
+    // Learn then clear
+    await client.callTool({
+      name: 'bitig-learn',
+      arguments: { scope: 'global', feedback: 'Temp feedback' }
+    });
+    const clearLearn = await client.callTool({
+      name: 'bitig-learn',
+      arguments: { scope: 'global', clear: true }
+    });
+    expect(clearLearn.isError).toBeFalsy();
+    expect(JSON.parse((clearLearn.content as any)[0].text).cleared).toBe(true);
+  });
+
+  it('should capture screenshots and return base64 PNG image content', async () => {
+    await client.callTool({
+      name: 'bitig-init',
+      arguments: { title: 'Capture Book' }
+    });
+
+    const captureSpy = jest
+      .spyOn(CaptureManager.prototype, 'capture')
+      .mockImplementation(async (opts) => {
+        const dir = opts.outputDir || path.join(tempRoot, 'dist/screenshots');
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, 'page-1.png'), Buffer.from('fake-png-bytes'));
+      });
+
+    const epubSpy = jest
+      .spyOn(CaptureManager.prototype, 'captureEpubChapter')
+      .mockImplementation(async (_coords, outputDir) => {
+        fs.mkdirSync(outputDir, { recursive: true });
+        fs.writeFileSync(path.join(outputDir, 'epub-1.1.png'), Buffer.from('fake-epub-png'));
+      });
+
+    try {
+      const capRes = await client.callTool({
+        name: 'bitig-capture',
+        arguments: { page: 1 }
+      });
+      expect(capRes.isError).toBeFalsy();
+      const contents = capRes.content as any[];
+      expect(contents.some((c) => c.type === 'image' && c.mimeType === 'image/png')).toBe(true);
+
+      const epubCapRes = await client.callTool({
+        name: 'bitig-capture',
+        arguments: { epubChapter: '1.1', outputDir: 'custom-shots' }
+      });
+      expect(epubCapRes.isError).toBeFalsy();
+      const epubContents = epubCapRes.content as any[];
+      expect(epubContents.some((c) => c.type === 'image' && c.mimeType === 'image/png')).toBe(true);
+    } finally {
+      captureSpy.mockRestore();
+      epubSpy.mockRestore();
+    }
+  });
+
+  it('should read all resources and render autonomous-chapter-loop prompt', async () => {
+    // Before init: config & memory return fallback JSON
+    const missingCfg = await client.readResource({ uri: 'bitig://config' });
+    expect((missingCfg.contents[0] as any).text).toContain('not found');
+
+    const defaultMem = await client.readResource({ uri: 'bitig://memory' });
+    expect((defaultMem.contents[0] as any).text).toContain('feedback');
+
+    // After init & learn
+    await client.callTool({ name: 'bitig-init', arguments: { title: 'Resource Book' } });
+    await client.callTool({
+      name: 'bitig-learn',
+      arguments: { scope: 'global', routine: 'Verify citations' }
+    });
+
+    const cfgRes = await client.readResource({ uri: 'bitig://config' });
+    expect((cfgRes.contents[0] as any).text).toContain('Resource Book');
+
+    const memRes = await client.readResource({ uri: 'bitig://memory' });
+    expect((memRes.contents[0] as any).text).toContain('Verify citations');
+
+    const guideRes = await client.readResource({ uri: 'bitig://guide' });
+    expect((guideRes.contents[0] as any).text).toContain('Bitig');
+
+    const diagGuideRes = await client.readResource({ uri: 'bitig://diagnostics-guide' });
+    expect((diagGuideRes.contents[0] as any).text.length).toBeGreaterThan(20);
+
+    const promptRes = await client.getPrompt({
+      name: 'autonomous-chapter-loop',
+      arguments: { sectionNum: '1', chapterNum: '2' }
+    });
+    expect((promptRes.messages[0].content as any).text).toContain('1.2');
+    expect((promptRes.messages[0].content as any).text).toContain('bitig-context');
   });
 });
