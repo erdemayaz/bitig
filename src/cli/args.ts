@@ -31,7 +31,11 @@ const STRING_OPTIONS: Record<string, { key: StringOptionKey; error?: string }> =
   '--style': { key: 'style' },
   '--routine': { key: 'routine' },
   '--memory': { key: 'memory' },
-  '--file': { key: 'file' }
+  '--file': { key: 'file' },
+  '--transport': { key: 'transport' },
+  '--host': { key: 'host' },
+  '--root': { key: 'root' },
+  '--token': { key: 'token' }
 };
 
 const INT_OPTIONS: Record<string, { key: 'port' | 'page'; label: string }> = {
@@ -129,6 +133,7 @@ Commands:
   context <sec>.<chap>           Generates a focused RAG/prompt package containing outlines and synopsis.
   learn <scope> [options]        Updates the persistent AI agent memory and feedback log.
   search <query>                 Searches the entire book for keywords or phrases.
+  mcp                            Starts the Bitig MCP server (stdio by default, or Streamable HTTP).
   guide                          Displays the comprehensive English guide on book writing workflow.
   diagnostics-guide              Displays the detailed AI quality scoring workflow guide.
   help                           Displays this help menu.
@@ -178,6 +183,13 @@ Memory / Learning Options:
 
 Diagnostics / Quality Scoring Options:
   --file <path>                  Path to the temporary AI diagnostics JSON file for analyze:report.
+
+MCP Server Options:
+  --transport <stdio|http>       Transport mode (default: stdio).
+  -p, --port <number>            HTTP server port when using --transport http (default: 3001).
+  --host <address>               HTTP bind address when using --transport http (default: 127.0.0.1).
+  --root <dir>                   Allowed workspace root directory (default: current directory).
+  --token <token>                Bearer auth token for HTTP mode (or BITIG_MCP_TOKEN env).
 
 Configuration Details:
   For a comprehensive reference on book.json structural and styling parameters (themes, custom fonts, page sizes, margins, colors, etc.), run:

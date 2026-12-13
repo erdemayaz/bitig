@@ -41,9 +41,7 @@ function makeChapter(
 ): Chapter {
   const c = new Chapter(
     `/tmp/assets/section-${sectionNum}/${sectionNum}.${chapterNum}.md`,
-    `/tmp/assets`,
-    sectionNum,
-    chapterNum
+    `/tmp/assets`
   );
   c.title = title;
   c.rawContent = content;

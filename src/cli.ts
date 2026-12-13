@@ -21,6 +21,7 @@ import {
   handleAnalyzeReport
 } from './cli/commands/ai';
 import { handleGuide, handleDiagnosticsGuide } from './cli/commands/guides';
+import { handleMcp } from './cli/commands/mcp';
 
 const args = process.argv.slice(2);
 
@@ -79,6 +80,7 @@ const COMMANDS: Record<string, CommandHandler> = {
   'analyze:report': handleAnalyzeReport,
   capture: handleCapture,
   screenshot: handleCapture,
+  mcp: handleMcp,
   guide: () => handleGuide(),
   'diagnostics-guide': () => handleDiagnosticsGuide(),
   'diagnostics:guide': () => handleDiagnosticsGuide(),
