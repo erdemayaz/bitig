@@ -3,7 +3,7 @@ import { BookCompiler } from './book-compiler';
 import { Chapter } from './chapter';
 import { Locale } from './locale';
 import { MemoryManager } from './memory-manager';
-import { BitigError } from './errors';
+import { ChapterNotFoundError } from './errors';
 
 export class ContextPackager {
   public compiler: BookCompiler;
@@ -43,10 +43,9 @@ export class ContextPackager {
     );
 
     if (targetIdx === -1) {
-      throw new BitigError(
-        'CHAPTER_NOT_FOUND',
-        `Target chapter ${sectionNum}.${chapterNum} not found in the scanned files.`,
-        { sectionNum, chapterNum }
+      throw new ChapterNotFoundError(
+        { sectionNum, chapterNum },
+        `Target chapter ${sectionNum}.${chapterNum} not found in the scanned files.`
       );
     }
 

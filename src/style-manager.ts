@@ -4,7 +4,7 @@ import { BookConfig } from './book-config';
 import { Locale } from './locale';
 import { PREDEFINED_THEMES } from './styles';
 import { consoleLogger, ILogger } from './types';
-import { BitigError } from './errors';
+import { ThemeNotFoundError } from './errors';
 
 export class StyleManager {
   public themeName: string;
@@ -43,9 +43,7 @@ export class StyleManager {
 
     const absolutePath = path.resolve(cssPath);
     if (!fs.existsSync(absolutePath)) {
-      throw new BitigError('THEME_NOT_FOUND', `Custom CSS file not found at: ${cssPath}`, {
-        cssPath
-      });
+      throw new ThemeNotFoundError(cssPath);
     }
 
     this.customCSSPath = absolutePath;

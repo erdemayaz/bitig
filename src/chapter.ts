@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { SpecialFiles } from './types';
-import { BitigError } from './errors';
+import { ChapterNotFoundError } from './errors';
 
 export class Chapter {
   public filePath: string;
@@ -76,9 +76,7 @@ export class Chapter {
    */
   public load(): void {
     if (!fs.existsSync(this.filePath)) {
-      throw new BitigError('CHAPTER_NOT_FOUND', `Chapter file not found: ${this.filePath}`, {
-        filePath: this.filePath
-      });
+      throw new ChapterNotFoundError(this.filePath);
     }
 
     this.rawContent = fs.readFileSync(this.filePath, 'utf8').trim();

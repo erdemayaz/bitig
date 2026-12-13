@@ -3,7 +3,11 @@ import * as path from 'path';
 import { BookConfig } from './book-config';
 import { BookConfigData, consoleLogger, ILogger } from './types';
 import { Locale } from './locale';
-import { BitigError } from './errors';
+import {
+  ChapterAlreadyExistsError,
+  ChapterNotFoundError,
+  ConfigAlreadyExistsError
+} from './errors';
 
 export interface InitProjectOptions {
   title?: string;
@@ -37,11 +41,7 @@ export class BookManager {
     const configPath = path.join(projectDir, 'book.json');
 
     if (fs.existsSync(configPath)) {
-      throw new BitigError(
-        'CONFIG_ALREADY_EXISTS',
-        `A book.json file already exists at: ${configPath}`,
-        { configPath }
-      );
+      throw new ConfigAlreadyExistsError(configPath);
     }
 
     fs.mkdirSync(projectDir, { recursive: true });
@@ -124,13 +124,7 @@ export class BookManager {
 
     const filePath = path.join(targetDir, filename);
     if (fs.existsSync(filePath)) {
-      throw new BitigError(
-        'CHAPTER_ALREADY_EXISTS',
-        `Chapter file already exists at: ${filePath}`,
-        {
-          filePath
-        }
-      );
+      throw new ChapterAlreadyExistsError(filePath);
     }
 
     const templateContent = Locale.get('managerChapterTemplate', this.config.language, {
@@ -155,9 +149,7 @@ export class BookManager {
     const fromPath = path.join(this.config.assetsDir, `section-${fromSec}`, fromFilename);
 
     if (!fs.existsSync(fromPath)) {
-      throw new BitigError('CHAPTER_NOT_FOUND', `Source chapter not found at: ${fromPath}`, {
-        filePath: fromPath
-      });
+      throw new ChapterNotFoundError(fromPath, `Source chapter not found at: ${fromPath}`);
     }
 
     const toDir = path.join(this.config.assetsDir, `section-${toSec}`);
@@ -169,11 +161,7 @@ export class BookManager {
     }
 
     if (fs.existsSync(toPath)) {
-      throw new BitigError(
-        'CHAPTER_ALREADY_EXISTS',
-        `Target chapter path already exists: ${toPath}`,
-        { filePath: toPath }
-      );
+      throw new ChapterAlreadyExistsError(toPath, `Target chapter path already exists: ${toPath}`);
     }
 
     fs.renameSync(fromPath, toPath);
@@ -190,9 +178,7 @@ export class BookManager {
     const filePath = path.join(this.config.assetsDir, `section-${sectionNum}`, filename);
 
     if (!fs.existsSync(filePath)) {
-      throw new BitigError('CHAPTER_NOT_FOUND', `Chapter file not found: ${filePath}`, {
-        filePath
-      });
+      throw new ChapterNotFoundError(filePath);
     }
 
     fs.unlinkSync(filePath);
@@ -241,9 +227,7 @@ export class BookManager {
 
       const filePath = path.join(targetDir, filename);
       if (!fs.existsSync(filePath)) {
-        throw new BitigError('CHAPTER_NOT_FOUND', `Chapter file not found: ${filePath}`, {
-          filePath
-        });
+        throw new ChapterNotFoundError(filePath);
       }
 
       let content = fs.readFileSync(filePath, 'utf8');

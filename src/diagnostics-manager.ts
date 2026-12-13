@@ -3,7 +3,13 @@ import * as path from 'path';
 import { BookCompiler } from './book-compiler';
 import { Chapter } from './chapter';
 import { consoleLogger, ILogger } from './types';
-import { BitigError } from './errors';
+import {
+  ChapterNotFoundError,
+  GuidelinesAlreadyExistError,
+  GuidelinesNotFoundError,
+  InvalidDiagnosticsError,
+  InvalidGuidelinesError
+} from './errors';
 
 export interface QualityGuidelines {
   projectType: string;
@@ -34,37 +40,29 @@ export class DiagnosticsManager {
   public initGuidelines(customTemplatePath?: string): void {
     const guidelinesPath = this.getGuidelinesPath();
     if (fs.existsSync(guidelinesPath)) {
-      throw new BitigError(
-        'GUIDELINES_ALREADY_EXIST',
-        `Quality guidelines already exist at ${guidelinesPath}`,
-        { guidelinesPath }
-      );
+      throw new GuidelinesAlreadyExistError(guidelinesPath);
     }
 
     let guidelines: QualityGuidelines;
 
     if (customTemplatePath) {
       if (!fs.existsSync(customTemplatePath)) {
-        throw new BitigError(
-          'INVALID_GUIDELINES',
-          `Custom template file not found: ${customTemplatePath}`,
-          { customTemplatePath }
-        );
+        throw new InvalidGuidelinesError(`Custom template file not found: ${customTemplatePath}`, {
+          customTemplatePath
+        });
       }
       try {
         const content = fs.readFileSync(customTemplatePath, 'utf8');
         guidelines = JSON.parse(content);
       } catch (_e) {
-        throw new BitigError(
-          'INVALID_GUIDELINES',
+        throw new InvalidGuidelinesError(
           `Failed to parse custom template file. Must be valid JSON.`
         );
       }
 
       // Basic validation
       if (!guidelines.criteria || typeof guidelines.criteria !== 'object') {
-        throw new BitigError(
-          'INVALID_GUIDELINES',
+        throw new InvalidGuidelinesError(
           `Invalid guidelines schema: missing or invalid "criteria" object.`
         );
       }
@@ -75,8 +73,7 @@ export class DiagnosticsManager {
           typeof val.weight !== 'number' ||
           typeof val.enabled !== 'boolean'
         ) {
-          throw new BitigError(
-            'INVALID_GUIDELINES',
+          throw new InvalidGuidelinesError(
             `Invalid criteria definition for "${key}". Must be an object with numeric weight and boolean enabled properties.`,
             { criteriaKey: key }
           );
@@ -134,10 +131,7 @@ export class DiagnosticsManager {
   public packageContext(sectionNum: number, chapterNum: number): string {
     const guidelinesPath = this.getGuidelinesPath();
     if (!fs.existsSync(guidelinesPath)) {
-      throw new BitigError(
-        'GUIDELINES_NOT_FOUND',
-        `Quality guidelines not found. Initialize quality guidelines first.`
-      );
+      throw new GuidelinesNotFoundError();
     }
 
     const guidelinesContent = fs.readFileSync(guidelinesPath, 'utf8');
@@ -156,11 +150,7 @@ export class DiagnosticsManager {
     }
 
     if (!targetChapter) {
-      throw new BitigError(
-        'CHAPTER_NOT_FOUND',
-        `Target chapter ${sectionNum}.${chapterNum} not found.`,
-        { sectionNum, chapterNum }
-      );
+      throw new ChapterNotFoundError({ sectionNum, chapterNum });
     }
 
     return `
@@ -178,11 +168,9 @@ ${targetChapter.rawContent}
 
   public reportDiagnostics(sectionNum: number, chapterNum: number, tempFilePath: string): void {
     if (!fs.existsSync(tempFilePath)) {
-      throw new BitigError(
-        'INVALID_DIAGNOSTICS',
-        `Temporary diagnostics file not found: ${tempFilePath}`,
-        { tempFilePath }
-      );
+      throw new InvalidDiagnosticsError(`Temporary diagnostics file not found: ${tempFilePath}`, {
+        tempFilePath
+      });
     }
 
     const tempContent = fs.readFileSync(tempFilePath, 'utf8');
@@ -190,8 +178,7 @@ ${targetChapter.rawContent}
     try {
       agentResult = JSON.parse(tempContent);
     } catch (_e) {
-      throw new BitigError(
-        'INVALID_DIAGNOSTICS',
+      throw new InvalidDiagnosticsError(
         `Failed to parse temporary diagnostics file. Must be valid JSON.`
       );
     }
@@ -228,19 +215,13 @@ ${targetChapter.rawContent}
   } {
     const guidelinesPath = this.getGuidelinesPath();
     if (!fs.existsSync(guidelinesPath)) {
-      throw new BitigError(
-        'GUIDELINES_NOT_FOUND',
-        `Quality guidelines not found. Initialize quality guidelines first.`
-      );
+      throw new GuidelinesNotFoundError();
     }
 
     const guidelines: QualityGuidelines = JSON.parse(fs.readFileSync(guidelinesPath, 'utf8'));
 
     if (!agentResult || !agentResult.scores) {
-      throw new BitigError(
-        'INVALID_DIAGNOSTICS',
-        `Temporary diagnostics file is missing "scores" object.`
-      );
+      throw new InvalidDiagnosticsError(`Temporary diagnostics file is missing "scores" object.`);
     }
 
     let totalScore = 0;

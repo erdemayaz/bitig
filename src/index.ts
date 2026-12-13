@@ -1,5 +1,28 @@
 export * from './types';
-export { BitigError } from './errors';
+export {
+  BitigError,
+  ConfigNotFoundError,
+  ConfigInvalidError,
+  ConfigAlreadyExistsError,
+  AccessDeniedError,
+  AssetsNotFoundError,
+  SectionNotFoundError,
+  ChapterNotFoundError,
+  ChapterAlreadyExistsError,
+  InvalidCoordinatesError,
+  ThemeNotFoundError,
+  NotInitializedError,
+  PdfCompileFailedError,
+  CaptureFailedError,
+  SelectorNotFoundError,
+  InvalidDiagnosticsError,
+  GuidelinesAlreadyExistError,
+  GuidelinesNotFoundError,
+  InvalidGuidelinesError,
+  InvalidMemoryScopeError,
+  InvalidInputError,
+  UnsupportedTransportError
+} from './errors';
 export type { BitigErrorCode } from './errors';
 export { BookConfig } from './book-config';
 export { Chapter } from './chapter';

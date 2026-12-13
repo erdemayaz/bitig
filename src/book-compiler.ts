@@ -12,7 +12,7 @@ import { PdfCompiler } from './pdf-compiler';
 import { EpubCompiler } from './epub-compiler';
 import { consoleLogger, ILogger, SpecialFiles } from './types';
 import { Locale } from './locale';
-import { BitigError } from './errors';
+import { AssetsNotFoundError, ConfigInvalidError, NotInitializedError } from './errors';
 
 export class BookCompiler {
   public config: BookConfig;
@@ -23,10 +23,7 @@ export class BookCompiler {
 
   constructor(config: BookConfig, logger: ILogger = consoleLogger) {
     if (!(config instanceof BookConfig)) {
-      throw new BitigError(
-        'CONFIG_INVALID',
-        'BookCompiler: "config" must be an instance of BookConfig.'
-      );
+      throw new ConfigInvalidError('BookCompiler: "config" must be an instance of BookConfig.');
     }
     this.config = config;
     this.sections = [];
@@ -47,11 +44,7 @@ export class BookCompiler {
    */
   public scanAndLoad(): void {
     if (!fs.existsSync(this.config.assetsDir)) {
-      throw new BitigError(
-        'ASSETS_NOT_FOUND',
-        `Assets directory not found: ${this.config.assetsDir}`,
-        { assetsDir: this.config.assetsDir }
-      );
+      throw new AssetsNotFoundError(this.config.assetsDir);
     }
 
     this.sections = [];
@@ -261,10 +254,7 @@ ${metaTags}  ${styleBlock}
 
     // 6. Prepend AI metadata/YAML frontmatter to compiled markdown
     if (!this.metadataGenerator) {
-      throw new BitigError(
-        'NOT_INITIALIZED',
-        'BookCompiler: scanAndLoad must be called before compile.'
-      );
+      throw new NotInitializedError('BookCompiler: scanAndLoad must be called before compile.');
     }
     const mdWithMetadata = this.metadataGenerator.injectYAMLFrontmatter(markdownContent);
 
@@ -290,8 +280,7 @@ ${metaTags}  ${styleBlock}
 
     // 2. Write structured JSON metadata
     if (!this.metadataGenerator) {
-      throw new BitigError(
-        'NOT_INITIALIZED',
+      throw new NotInitializedError(
         'BookCompiler: scanAndLoad must be called before writeOutputs.'
       );
     }

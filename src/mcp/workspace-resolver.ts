@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { BookConfig } from '../book-config';
-import { BitigError } from '../errors';
+import { AccessDeniedError, ConfigNotFoundError } from '../errors';
 
 /**
  * Resolves and validates file paths and BookConfig instances within a confined root directory.
@@ -25,8 +25,7 @@ export class WorkspaceResolver {
 
     const relative = path.relative(this.rootDir, resolved);
     if (relative.startsWith('..') || path.isAbsolute(relative)) {
-      throw new BitigError(
-        'ACCESS_DENIED',
+      throw new AccessDeniedError(
         `Access denied: Path "${targetPath}" resolves outside workspace root "${this.rootDir}".`,
         { targetPath, rootDir: this.rootDir }
       );
@@ -48,10 +47,9 @@ export class WorkspaceResolver {
   public loadConfig(configPath?: string): { config: BookConfig; resolvedConfigPath: string } {
     const resolvedConfigPath = this.resolveConfigPath(configPath);
     if (!fs.existsSync(resolvedConfigPath)) {
-      throw new BitigError(
-        'CONFIG_NOT_FOUND',
-        `Configuration file not found at: ${resolvedConfigPath}. Run bitig_init first.`,
-        { configPath: resolvedConfigPath }
+      throw new ConfigNotFoundError(
+        resolvedConfigPath,
+        `Configuration file not found at: ${resolvedConfigPath}. Run bitig_init first.`
       );
     }
 

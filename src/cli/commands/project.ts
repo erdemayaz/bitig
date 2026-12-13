@@ -2,7 +2,7 @@ import * as path from 'path';
 import { BookConfig } from '../../book-config';
 import { BookCompiler } from '../../book-compiler';
 import { BookManager } from '../../book-manager';
-import { BitigError } from '../../errors';
+import { ConfigAlreadyExistsError } from '../../errors';
 import { CliLocale } from '../cli-locale';
 import { DevServer } from '../../dev-server';
 import { CaptureManager } from '../../capture-manager';
@@ -20,7 +20,7 @@ export function handleInit(): void {
     console.log(CliLocale.get('initSuccessRun', 'en'));
   } catch (error) {
     const err = error as Error;
-    if (err instanceof BitigError && err.code === 'CONFIG_ALREADY_EXISTS') {
+    if (err instanceof ConfigAlreadyExistsError) {
       console.error('Error: A book.json file already exists in this directory!');
     } else {
       console.error(CliLocale.get('initError', 'en'), err.message);

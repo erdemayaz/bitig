@@ -1,6 +1,6 @@
 import puppeteer from 'puppeteer';
 import * as path from 'path';
-import { BitigError } from './errors';
+import { PdfCompileFailedError } from './errors';
 
 export class PdfCompiler {
   /**
@@ -44,10 +44,7 @@ export class PdfCompiler {
       return absoluteOutputPath;
     } catch (error) {
       const err = error as Error;
-      throw new BitigError(
-        'PDF_COMPILE_FAILED',
-        `Failed to compile PDF via Puppeteer: ${err.message}`
-      );
+      throw new PdfCompileFailedError(err.message);
     } finally {
       if (browser) {
         await browser.close();

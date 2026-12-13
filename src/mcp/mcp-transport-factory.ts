@@ -1,5 +1,5 @@
 import { BitigMcpServer } from './bitig-mcp-server';
-import { BitigError } from '../errors';
+import { UnsupportedTransportError } from '../errors';
 import { IMcpTransport, McpServerOptions } from './interfaces';
 import { WorkspaceResolver } from './workspace-resolver';
 import { AiWorkflowTools } from './modules/ai-workflow-tools';
@@ -39,10 +39,6 @@ export class McpTransportFactory {
       return new StdioMcpTransport(McpTransportFactory.createServer(options.rootDir));
     }
 
-    throw new BitigError(
-      'UNSUPPORTED_TRANSPORT',
-      `Unsupported MCP transport "${options.transport}". Use "stdio" or "http".`,
-      { transport: options.transport }
-    );
+    throw new UnsupportedTransportError(options.transport);
   }
 }
