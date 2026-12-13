@@ -1,9 +1,9 @@
 import * as fs from 'fs';
-import { BookCompiler } from '../src/BookCompiler';
-import { BookConfig } from '../src/BookConfig';
-import { Section } from '../src/Section';
-import { Chapter } from '../src/Chapter';
-import { PdfCompiler } from '../src/PdfCompiler';
+import { BookCompiler } from '../src/book-compiler';
+import { BookConfig } from '../src/book-config';
+import { Section } from '../src/section';
+import { Chapter } from '../src/chapter';
+import { PdfCompiler } from '../src/pdf-compiler';
 
 // Path-selective fs mock to avoid breaking Puppeteer configuration checks
 jest.mock('fs', () => {
@@ -44,7 +44,7 @@ jest.mock('fs', () => {
   };
 });
 
-jest.mock('../src/PdfCompiler');
+jest.mock('../src/pdf-compiler');
 
 describe('BookCompiler', () => {
   let config: BookConfig;

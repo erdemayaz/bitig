@@ -1,4 +1,4 @@
-import { CliLocale } from '../../src/cli/CliLocale';
+import { CliLocale } from '../../src/cli/cli-locale';
 
 describe('CliLocale', () => {
   it('should resolve CLI-specific keys across supported languages', () => {

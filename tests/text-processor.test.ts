@@ -1,4 +1,4 @@
-import { TextProcessor } from '../src/TextProcessor';
+import { TextProcessor } from '../src/text-processor';
 import { CitationCompiledRule } from '../src/types';
 
 describe('TextProcessor', () => {

@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { DiagnosticsManager, QualityGuidelines } from '../src/DiagnosticsManager';
+import { DiagnosticsManager, QualityGuidelines } from '../src/diagnostics-manager';
 
 jest.mock('fs');
 jest.mock('path', () => {
@@ -12,7 +12,7 @@ jest.mock('path', () => {
   };
 });
 
-jest.mock('../src/BookCompiler', () => {
+jest.mock('../src/book-compiler', () => {
   return {
     BookCompiler: jest.fn().mockImplementation(() => {
       return {
@@ -39,7 +39,7 @@ jest.mock('../src/BookCompiler', () => {
   };
 });
 
-import { BookCompiler } from '../src/BookCompiler';
+import { BookCompiler } from '../src/book-compiler';
 
 describe('DiagnosticsManager', () => {
   let compiler: any;

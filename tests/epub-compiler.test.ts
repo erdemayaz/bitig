@@ -1,11 +1,11 @@
 import * as path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
-import { EpubCompiler } from '../src/EpubCompiler';
-import { BookConfig } from '../src/BookConfig';
-import { Section } from '../src/Section';
-import { Chapter } from '../src/Chapter';
-import { StyleManager } from '../src/StyleManager';
+import { EpubCompiler } from '../src/epub-compiler';
+import { BookConfig } from '../src/book-config';
+import { Section } from '../src/section';
+import { Chapter } from '../src/chapter';
+import { StyleManager } from '../src/style-manager';
 
 // ────────────────────────────────────────────────────────────────────────────
 // Test helpers

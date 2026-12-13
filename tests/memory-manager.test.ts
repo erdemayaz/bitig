@@ -1,5 +1,5 @@
 import * as fs from 'fs';
-import { MemoryManager } from '../src/MemoryManager';
+import { MemoryManager } from '../src/memory-manager';
 
 jest.mock('fs');
 

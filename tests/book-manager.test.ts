@@ -1,6 +1,6 @@
 import * as fs from 'fs';
-import { BookManager } from '../src/BookManager';
-import { BookConfig } from '../src/BookConfig';
+import { BookManager } from '../src/book-manager';
+import { BookConfig } from '../src/book-config';
 import { ILogger, noopLogger } from '../src/types';
 
 jest.mock('fs');

@@ -1,5 +1,5 @@
-import { StyleManager } from '../src/StyleManager';
-import { BookConfig } from '../src/BookConfig';
+import { StyleManager } from '../src/style-manager';
+import { BookConfig } from '../src/book-config';
 import * as fs from 'fs';
 
 jest.mock('fs');

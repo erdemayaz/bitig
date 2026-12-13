@@ -1,8 +1,8 @@
 import puppeteer from 'puppeteer';
 import * as fs from 'fs';
 import * as path from 'path';
-import { CaptureManager } from '../src/CaptureManager';
-import { BookConfig } from '../src/BookConfig';
+import { CaptureManager } from '../src/capture-manager';
+import { BookConfig } from '../src/book-config';
 
 jest.mock('puppeteer');
 

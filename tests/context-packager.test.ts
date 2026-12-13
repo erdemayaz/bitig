@@ -1,9 +1,9 @@
-import { ContextPackager } from '../src/ContextPackager';
-import { BookCompiler } from '../src/BookCompiler';
-import { BookConfig } from '../src/BookConfig';
-import { Section } from '../src/Section';
-import { Chapter } from '../src/Chapter';
-import { AgentMetadataGenerator } from '../src/AgentMetadataGenerator';
+import { ContextPackager } from '../src/context-packager';
+import { BookCompiler } from '../src/book-compiler';
+import { BookConfig } from '../src/book-config';
+import { Section } from '../src/section';
+import { Chapter } from '../src/chapter';
+import { AgentMetadataGenerator } from '../src/agent-metadata-generator';
 
 describe('ContextPackager', () => {
   it('should package AI context correctly in English', () => {

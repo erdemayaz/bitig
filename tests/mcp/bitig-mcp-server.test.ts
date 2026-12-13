@@ -3,14 +3,14 @@ import * as os from 'os';
 import * as path from 'path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { CaptureManager } from '../../src/CaptureManager';
-import { BitigMcpServer } from '../../src/mcp/BitigMcpServer';
-import { WorkspaceResolver } from '../../src/mcp/WorkspaceResolver';
-import { ProjectTools } from '../../src/mcp/modules/ProjectTools';
-import { StructureTools } from '../../src/mcp/modules/StructureTools';
-import { InspectionTools } from '../../src/mcp/modules/InspectionTools';
-import { AiWorkflowTools } from '../../src/mcp/modules/AiWorkflowTools';
-import { BitigResources } from '../../src/mcp/modules/BitigResources';
+import { CaptureManager } from '../../src/capture-manager';
+import { BitigMcpServer } from '../../src/mcp/bitig-mcp-server';
+import { WorkspaceResolver } from '../../src/mcp/workspace-resolver';
+import { ProjectTools } from '../../src/mcp/modules/project-tools';
+import { StructureTools } from '../../src/mcp/modules/structure-tools';
+import { InspectionTools } from '../../src/mcp/modules/inspection-tools';
+import { AiWorkflowTools } from '../../src/mcp/modules/ai-workflow-tools';
+import { BitigResources } from '../../src/mcp/modules/bitig-resources';
 
 describe('BitigMcpServer (Modules Integration)', () => {
   let tempRoot: string;

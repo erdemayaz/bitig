@@ -2,8 +2,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as http from 'http';
-import { DevServer } from '../src/DevServer';
-import { BookConfig } from '../src/BookConfig';
+import { DevServer } from '../src/dev-server';
+import { BookConfig } from '../src/book-config';
 
 jest.mock('fs', () => {
   const originalFs = jest.requireActual('fs');

@@ -1,6 +1,6 @@
-import { TOCGenerator } from '../src/TOCGenerator';
-import { Section } from '../src/Section';
-import { Chapter } from '../src/Chapter';
+import { TOCGenerator } from '../src/toc-generator';
+import { Section } from '../src/section';
+import { Chapter } from '../src/chapter';
 
 describe('TOCGenerator', () => {
   let sections: Section[];

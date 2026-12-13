@@ -1,6 +1,6 @@
 import * as path from 'path';
 import { handleMcp } from '../../src/cli/commands/mcp';
-import { McpTransportFactory } from '../../src/mcp/McpTransportFactory';
+import { McpTransportFactory } from '../../src/mcp/mcp-transport-factory';
 import { IMcpTransport } from '../../src/mcp/interfaces';
 
 describe('handleMcp CLI command', () => {

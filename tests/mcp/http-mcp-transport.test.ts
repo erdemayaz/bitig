@@ -4,9 +4,9 @@ import * as http from 'http';
 import * as os from 'os';
 import * as path from 'path';
 import { Readable } from 'stream';
-import { McpTransportFactory } from '../../src/mcp/McpTransportFactory';
-import { HttpMcpTransport } from '../../src/mcp/transports/HttpMcpTransport';
-import { StdioMcpTransport } from '../../src/mcp/transports/StdioMcpTransport';
+import { McpTransportFactory } from '../../src/mcp/mcp-transport-factory';
+import { HttpMcpTransport } from '../../src/mcp/transports/http-mcp-transport';
+import { StdioMcpTransport } from '../../src/mcp/transports/stdio-mcp-transport';
 
 function createMockRequest(
   url: string,

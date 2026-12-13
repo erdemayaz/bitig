@@ -1,5 +1,5 @@
-import { Section } from '../src/Section';
-import { Chapter } from '../src/Chapter';
+import { Section } from '../src/section';
+import { Chapter } from '../src/chapter';
 
 describe('Section', () => {
   it('should hold section properties and allow adding chapters', () => {

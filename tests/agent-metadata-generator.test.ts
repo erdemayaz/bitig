@@ -1,7 +1,7 @@
-import { AgentMetadataGenerator } from '../src/AgentMetadataGenerator';
-import { BookConfig } from '../src/BookConfig';
-import { Section } from '../src/Section';
-import { Chapter } from '../src/Chapter';
+import { AgentMetadataGenerator } from '../src/agent-metadata-generator';
+import { BookConfig } from '../src/book-config';
+import { Section } from '../src/section';
+import { Chapter } from '../src/chapter';
 
 describe('AgentMetadataGenerator', () => {
   let generator: AgentMetadataGenerator;

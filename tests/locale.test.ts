@@ -1,4 +1,4 @@
-import { Locale } from '../src/Locale';
+import { Locale } from '../src/locale';
 
 describe('Locale', () => {
   it('should return the key itself if the key does not exist in any translations', () => {

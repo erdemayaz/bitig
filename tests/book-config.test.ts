@@ -1,4 +1,4 @@
-import { BookConfig } from '../src/BookConfig';
+import { BookConfig } from '../src/book-config';
 import * as fs from 'fs';
 
 jest.mock('fs');

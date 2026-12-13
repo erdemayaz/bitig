@@ -1,8 +1,8 @@
-import { BookSearcher } from '../src/BookSearcher';
-import { BookCompiler } from '../src/BookCompiler';
-import { BookConfig } from '../src/BookConfig';
-import { Section } from '../src/Section';
-import { Chapter } from '../src/Chapter';
+import { BookSearcher } from '../src/book-searcher';
+import { BookCompiler } from '../src/book-compiler';
+import { BookConfig } from '../src/book-config';
+import { Section } from '../src/section';
+import { Chapter } from '../src/chapter';
 
 describe('BookSearcher', () => {
   it('should find keyword matches in chapter contents', () => {

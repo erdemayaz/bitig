@@ -1,4 +1,4 @@
-import { PdfCompiler } from '../src/PdfCompiler';
+import { PdfCompiler } from '../src/pdf-compiler';
 import puppeteer from 'puppeteer';
 
 jest.mock('puppeteer');

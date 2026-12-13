@@ -1,5 +1,5 @@
 import * as fs from 'fs';
-import { Chapter } from '../src/Chapter';
+import { Chapter } from '../src/chapter';
 
 // Mock fs to isolate existsSync and readFileSync checks
 jest.mock('fs', () => {

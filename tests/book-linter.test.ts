@@ -1,9 +1,9 @@
 import * as fs from 'fs';
-import { BookLinter } from '../src/BookLinter';
-import { BookCompiler } from '../src/BookCompiler';
-import { BookConfig } from '../src/BookConfig';
-import { Section } from '../src/Section';
-import { Chapter } from '../src/Chapter';
+import { BookLinter } from '../src/book-linter';
+import { BookCompiler } from '../src/book-compiler';
+import { BookConfig } from '../src/book-config';
+import { Section } from '../src/section';
+import { Chapter } from '../src/chapter';
 
 // File-level mock of fs to prevent 'Cannot redefine property' errors on existsSync
 jest.mock('fs', () => {
