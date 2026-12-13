@@ -25,4 +25,8 @@ export interface CliArgs {
   memory?: string;
   file?: string;
   version?: boolean;
+  transport?: string;
+  host?: string;
+  root?: string;
+  token?: string;
 }
