@@ -1,3 +1,4 @@
+import { EventEmitter } from 'events';
 import * as fs from 'fs';
 import * as http from 'http';
 import * as os from 'os';
@@ -34,8 +35,11 @@ function createMockResponse() {
     get headersSent() {
       return headersSent;
     },
-    setHeader: jest.fn().mockReturnThis(),
-    getHeader: jest.fn(),
+    setHeader: jest.fn((name: string, value: string | string[]) => {
+      headers[name.toLowerCase()] = Array.isArray(value) ? value[0] : value;
+      return res;
+    }),
+    getHeader: jest.fn((name: string) => headers[name.toLowerCase()]),
     writeHead: jest.fn((code: number, hdrs?: Record<string, string>) => {
       statusCode = code;
       if (hdrs) headers = hdrs;
@@ -210,7 +214,99 @@ describe('McpTransportFactory & Transports', () => {
     expect(initRes.getStatus()).toBe(200);
     expect(transport.getActiveSessionCount()).toBe(1);
 
+    const sessionId = initRes.getHeaders()['mcp-session-id'];
+    expect(sessionId).toBeDefined();
+
+    // Reuse existing session with mcp-session-id header
+    const listReq = createMockRequest(
+      '/mcp',
+      'POST',
+      {
+        host: '127.0.0.1:3001',
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        'mcp-session-id': sessionId
+      },
+      {
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'tools/list'
+      }
+    );
+    const listRes = createMockResponse();
+    await transport.handleHttpRequest(listReq, listRes.res);
+    expect(listRes.getStatus()).toBe(200);
+
     await transport.stop();
     expect(transport.getActiveSessionCount()).toBe(0);
+  });
+
+  it('should return 500 when serverFactory or transport throws unexpectedly', async () => {
+    const transport = new HttpMcpTransport(
+      () => {
+        throw new Error('factory failure');
+      },
+      { host: '127.0.0.1', port: 3001 }
+    );
+
+    const req = createMockRequest('/mcp', 'POST', { host: '127.0.0.1:3001' });
+    const res = createMockResponse();
+    await transport.handleHttpRequest(req, res.res);
+
+    expect(res.getStatus()).toBe(500);
+    expect(JSON.parse(res.getBody())).toEqual({ error: 'factory failure' });
+  });
+
+  it('should start and stop HTTP server cleanly and handle duplicate start or listen errors', async () => {
+    let capturedListener: ((req: http.IncomingMessage, res: http.ServerResponse) => void) | null =
+      null;
+    const fakeServer = Object.assign(new EventEmitter(), {
+      listen: jest.fn((_port: number, _host: string, cb: () => void) => {
+        cb();
+      }),
+      close: jest.fn((cb: (err?: Error) => void) => {
+        cb();
+      })
+    });
+
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const createServerSpy = jest.spyOn(require('http'), 'createServer').mockImplementation(((
+      listener: any
+    ) => {
+      capturedListener = listener;
+      return fakeServer;
+    }) as any);
+    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+
+    try {
+      const transport = new HttpMcpTransport(() => McpTransportFactory.createServer(tempRoot), {
+        host: '127.0.0.1',
+        port: 3001
+      });
+
+      await transport.start();
+      // Second start() should be a no-op
+      await transport.start();
+      expect(createServerSpy).toHaveBeenCalledTimes(1);
+      expect(fakeServer.listen).toHaveBeenCalledWith(3001, '127.0.0.1', expect.any(Function));
+
+      // Exercise the request listener wired to http.createServer
+      const healthRes = createMockResponse();
+      capturedListener!(createMockRequest('/health', 'GET'), healthRes.res);
+      await new Promise((r) => setTimeout(r, 10));
+      expect(healthRes.getStatus()).toBe(200);
+
+      await transport.stop();
+      expect(fakeServer.close).toHaveBeenCalledTimes(1);
+
+      // Verify listen error propagation
+      fakeServer.listen.mockImplementationOnce((() => {
+        process.nextTick(() => fakeServer.emit('error', new Error('EADDRINUSE')));
+      }) as any);
+      await expect(transport.start()).rejects.toThrow('EADDRINUSE');
+    } finally {
+      createServerSpy.mockRestore();
+      logSpy.mockRestore();
+    }
   });
 });
