@@ -1,4 +1,5 @@
 import { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { BitigError } from '../../errors';
 
 /**
  * Formats a plain text tool response.
@@ -22,6 +23,12 @@ export function jsonResult(data: unknown): CallToolResult {
  * Formats an error as a standard MCP error tool response.
  */
 export function errorResult(error: unknown): CallToolResult {
+  if (error instanceof BitigError) {
+    return {
+      isError: true,
+      content: [{ type: 'text', text: `Error [${error.code}]: ${error.message}` }]
+    };
+  }
   const message = error instanceof Error ? error.message : String(error);
   return {
     isError: true,

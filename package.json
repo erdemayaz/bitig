@@ -3,8 +3,24 @@
   "version": "1.0.5",
   "description": "TypeScript OOP-based book compiling and formatting package with Puppeteer PDF generation and AI agent metadata support.",
   "main": "dist/index.js",
-  "repository": "erdemayaz/bitig",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/erdemayaz/bitig.git"
+  },
+  "homepage": "https://github.com/erdemayaz/bitig#readme",
+  "bugs": {
+    "url": "https://github.com/erdemayaz/bitig/issues"
+  },
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "bin": {
     "bitig": "dist/cli.js"
   },
@@ -12,15 +28,25 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && mkdir -p dist/resources && cp -r src/resources/* dist/resources/",
+    "clean": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.rmSync('coverage',{recursive:true,force:true});\"",
+    "prebuild": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "tsc -p tsconfig.build.json && node -e \"require('fs').cpSync('src/resources','dist/resources',{recursive:true})\"",
     "prepublishOnly": "npm run build",
     "test": "jest",
     "test:cov": "jest --coverage",
-    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"*.json\" \"README.md\"",
+    "lint": "eslint \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "lint:fix": "eslint --fix \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"**/*.{json,md}\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\" \"**/*.{json,md}\"",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run build && npm test",
     "prepare": "husky"
   },
   "lint-staged": {
-    "*.ts": "prettier --write",
+    "*.ts": [
+      "eslint --fix",
+      "prettier --write"
+    ],
     "*.{json,md}": "prettier --write"
   },
   "keywords": [
@@ -45,12 +71,15 @@
     "@types/jest": "^30.0.0",
     "@types/jszip": "^3.4.0",
     "@types/node": "^20.11.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "husky": "^9.1.7",
     "jest": "^30.4.2",
     "lint-staged": "^16.4.0",
     "prettier": "^3.8.4",
     "ts-jest": "^29.4.11",
     "ts-node": "^10.9.2",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "typescript-eslint": "^8.75.0"
   }
 }

@@ -1,7 +1,8 @@
 import * as path from 'path';
-import { McpTransportFactory } from '../../mcp/McpTransportFactory';
+import { McpTransportFactory } from '../../mcp/mcp-transport-factory';
 import { McpTransportMode } from '../../mcp/interfaces';
 import { CliArgs } from '../types';
+import { CliLocale } from '../cli-locale';
 
 /**
  * Starts the Bitig MCP server in stdio (default) or Streamable HTTP mode.
@@ -10,7 +11,9 @@ export async function handleMcp(cliArgs: CliArgs): Promise<void> {
   const transportMode = (cliArgs.transport || 'stdio').toLowerCase();
   if (transportMode !== 'stdio' && transportMode !== 'http') {
     console.error(
-      `Error: Unsupported MCP transport "${cliArgs.transport}". Use "stdio" or "http".`
+      CliLocale.get('cliErrorUnsupportedMcpTransport', 'en', {
+        transport: String(cliArgs.transport)
+      })
     );
     process.exit(1);
   }
@@ -38,7 +41,7 @@ export async function handleMcp(cliArgs: CliArgs): Promise<void> {
     await transport.start();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.error(`Error: Failed to start MCP server: ${message}`);
+    console.error(CliLocale.get('cliErrorFailedStartMcpServer', 'en', { error: message }));
     process.exit(1);
   }
 }

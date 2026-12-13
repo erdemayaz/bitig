@@ -1,15 +1,16 @@
 import * as path from 'path';
-import { BookConfig } from '../../BookConfig';
-import { BookCompiler } from '../../BookCompiler';
-import { BookManager } from '../../BookManager';
-import { CliLocale } from '../CliLocale';
-import { DevServer } from '../../DevServer';
-import { CaptureManager } from '../../CaptureManager';
+import { BookConfig } from '../../book-config';
+import { BookCompiler } from '../../book-compiler';
+import { BookManager } from '../../book-manager';
+import { ConfigAlreadyExistsError } from '../../errors';
+import { CliLocale } from '../cli-locale';
+import { DevServer } from '../../dev-server';
+import { CaptureManager } from '../../capture-manager';
 import { CliArgs } from '../types';
-import { getConfigPath, loadConfig } from '../helpers';
+import { getCliLang, getConfigPath, loadConfig } from '../helpers';
 
 /**
- * Initializes a template project directory in Turkish by default.
+ * Initializes a template project directory in English by default.
  */
 export function handleInit(): void {
   try {
@@ -19,8 +20,8 @@ export function handleInit(): void {
     console.log(CliLocale.get('initSuccessRun', 'en'));
   } catch (error) {
     const err = error as Error;
-    if (err.message.includes('already exists')) {
-      console.error('Error: A book.json file already exists in this directory!');
+    if (err instanceof ConfigAlreadyExistsError) {
+      console.error(CliLocale.get('cliErrorConfigAlreadyExists', 'en'));
     } else {
       console.error(CliLocale.get('initError', 'en'), err.message);
     }
@@ -55,7 +56,7 @@ export async function handleBuild(cliArgs: CliArgs): Promise<void> {
     console.log(CliLocale.get('buildSuccess', lang));
   } catch (error) {
     const err = error as Error;
-    const lang = config ? config.language : 'tr';
+    const lang = getCliLang(config);
     console.error(CliLocale.get('cliErrorCompilationFailed', lang), err.message);
     process.exit(1);
   }
@@ -74,7 +75,7 @@ export async function handleDev(cliArgs: CliArgs): Promise<void> {
     const devServer = new DevServer(config, configPath, port);
 
     const shutdown = async () => {
-      console.log('\nShutting down dev server...');
+      console.log(CliLocale.get('cliDevServerShutdown', getCliLang(config)));
       await devServer.stop();
       process.exit(0);
     };
@@ -85,7 +86,7 @@ export async function handleDev(cliArgs: CliArgs): Promise<void> {
     await devServer.start();
   } catch (error) {
     const err = error as Error;
-    const lang = config ? config.language : 'tr';
+    const lang = getCliLang(config);
     console.error(CliLocale.get('cliErrorFailedStartDevServer', lang), err.message);
     process.exit(1);
   }
@@ -115,7 +116,9 @@ export async function handleCapture(cliArgs: CliArgs): Promise<void> {
     }
   } catch (error) {
     const err = error as Error;
-    console.error(`Error: Visual capture failed: ${err.message}`);
+    console.error(
+      CliLocale.get('cliErrorCaptureFailed', getCliLang(config), { error: err.message })
+    );
     process.exit(1);
   }
 }

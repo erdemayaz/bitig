@@ -1,6 +1,14 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { BookConfig } from '../BookConfig';
+import { BookConfig } from '../book-config';
+import { CliLocale } from './cli-locale';
+
+/**
+ * Resolves the active CLI language from config, defaulting to 'en'.
+ */
+export function getCliLang(config?: BookConfig): string {
+  return config?.language || 'en';
+}
 
 /**
  * Resolves the book.json configuration path.
@@ -16,8 +24,8 @@ export function getConfigPath(configArg?: string): string {
 export function loadConfig(configArg?: string): BookConfig {
   const configPath = getConfigPath(configArg);
   if (!fs.existsSync(configPath)) {
-    console.error(`Error: Configuration file not found at: ${configPath}`);
-    console.log('Use "bitig init" to initialize a new project.');
+    console.error(CliLocale.get('cliErrorConfigNotFound', 'en', { path: configPath }));
+    console.log(CliLocale.get('cliHintInitProject', 'en'));
     process.exit(1);
   }
   return BookConfig.loadFromFile(configPath);
@@ -40,7 +48,7 @@ export function parseCoords(
         : NaN;
 
   if (isNaN(sectionNum) || isNaN(chapterNum)) {
-    console.error(options.errorMessage || 'Error: Invalid coordinates format. Use format X.Y');
+    console.error(options.errorMessage || CliLocale.get('cliErrorInvalidCoords', 'en'));
     process.exit(1);
   }
 

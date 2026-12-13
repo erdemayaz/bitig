@@ -1,24 +1,49 @@
 export * from './types';
-export { BookConfig } from './BookConfig';
-export { Chapter } from './Chapter';
-export { Section } from './Section';
-export { TextProcessor } from './TextProcessor';
-export { TOCGenerator } from './TOCGenerator';
-export { StyleManager } from './StyleManager';
-export { AgentMetadataGenerator } from './AgentMetadataGenerator';
-export { PdfCompiler } from './PdfCompiler';
-export { EpubCompiler } from './EpubCompiler';
-export { BookCompiler } from './BookCompiler';
-export { BookManager } from './BookManager';
-export type { InitProjectOptions } from './BookManager';
-export { BookLinter } from './BookLinter';
-export type { LintMessage } from './BookLinter';
-export { ContextPackager } from './ContextPackager';
-export { BookSearcher } from './BookSearcher';
-export type { SearchResult } from './BookSearcher';
-export { Locale } from './Locale';
-export { CaptureManager } from './CaptureManager';
-export { MemoryManager } from './MemoryManager';
-export { DiagnosticsManager } from './DiagnosticsManager';
-export type { DiagnosticResult, QualityGuidelines } from './DiagnosticsManager';
-export { DevServer } from './DevServer';
+export {
+  BitigError,
+  ConfigNotFoundError,
+  ConfigInvalidError,
+  ConfigAlreadyExistsError,
+  AccessDeniedError,
+  AssetsNotFoundError,
+  SectionNotFoundError,
+  ChapterNotFoundError,
+  ChapterAlreadyExistsError,
+  InvalidCoordinatesError,
+  ThemeNotFoundError,
+  NotInitializedError,
+  PdfCompileFailedError,
+  CaptureFailedError,
+  SelectorNotFoundError,
+  InvalidDiagnosticsError,
+  GuidelinesAlreadyExistError,
+  GuidelinesNotFoundError,
+  InvalidGuidelinesError,
+  InvalidMemoryScopeError,
+  InvalidInputError,
+  UnsupportedTransportError
+} from './errors';
+export type { BitigErrorCode } from './errors';
+export { BookConfig } from './book-config';
+export { Chapter } from './chapter';
+export { Section } from './section';
+export { TextProcessor } from './text-processor';
+export { TOCGenerator } from './toc-generator';
+export { StyleManager } from './style-manager';
+export { AgentMetadataGenerator } from './agent-metadata-generator';
+export { PdfCompiler } from './pdf-compiler';
+export { EpubCompiler } from './epub-compiler';
+export { BookCompiler } from './book-compiler';
+export { BookManager } from './book-manager';
+export type { InitProjectOptions } from './book-manager';
+export { BookLinter } from './book-linter';
+export type { LintMessage } from './book-linter';
+export { ContextPackager } from './context-packager';
+export { BookSearcher } from './book-searcher';
+export type { SearchResult } from './book-searcher';
+export { Locale } from './locale';
+export { CaptureManager } from './capture-manager';
+export { MemoryManager } from './memory-manager';
+export { DiagnosticsManager } from './diagnostics-manager';
+export type { DiagnosticResult, QualityGuidelines } from './diagnostics-manager';
+export { DevServer } from './dev-server';

@@ -209,7 +209,7 @@ export function showVersion(): void {
     } else {
       console.log('bitig v1.0.3');
     }
-  } catch (e) {
+  } catch (_e) {
     console.log('bitig v1.0.3');
   }
 }

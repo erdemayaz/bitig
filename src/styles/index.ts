@@ -1,5 +1,5 @@
 import { SERIF_CSS } from './serif';
-import { SANS_SERIF_CSS } from './sansSerif';
+import { SANS_SERIF_CSS } from './sans-serif';
 import { ACADEMIC_CSS } from './academic';
 
 export const PREDEFINED_THEMES: Record<string, string> = {
