@@ -21,3 +21,4 @@ export { CaptureManager } from './CaptureManager';
 export { MemoryManager } from './MemoryManager';
 export { DiagnosticsManager } from './DiagnosticsManager';
 export type { DiagnosticResult, QualityGuidelines } from './DiagnosticsManager';
+export { DevServer } from './DevServer';
