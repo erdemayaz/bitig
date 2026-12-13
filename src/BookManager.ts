@@ -4,6 +4,16 @@ import { BookConfig } from './BookConfig';
 import { BookConfigData } from './types';
 import { Locale } from './Locale';
 
+export interface InitProjectOptions {
+  title?: string;
+  subtitle?: string;
+  author?: string;
+  description?: string;
+  language?: string;
+  theme?: string;
+  pdf?: boolean;
+}
+
 export class BookManager {
   public config: BookConfig;
   public configPath: string;
@@ -11,6 +21,49 @@ export class BookManager {
   constructor(config: BookConfig, configPath: string) {
     this.config = config;
     this.configPath = path.resolve(configPath);
+  }
+
+  /**
+   * Initializes a template Bitig book project (book.json and sample assets/) in targetDir.
+   */
+  public static initProject(
+    targetDir: string,
+    options: InitProjectOptions = {}
+  ): { configPath: string; assetsDir: string } {
+    const projectDir = path.resolve(targetDir);
+    const configPath = path.join(projectDir, 'book.json');
+
+    if (fs.existsSync(configPath)) {
+      throw new Error(`A book.json file already exists at: ${configPath}`);
+    }
+
+    fs.mkdirSync(projectDir, { recursive: true });
+
+    const templateConfig: BookConfigData = {
+      title: options.title ?? 'Untitled Book',
+      ...(options.subtitle ? { subtitle: options.subtitle } : {}),
+      author: options.author ?? 'Author Name',
+      ...(options.description ? { description: options.description } : {}),
+      theme: options.theme ?? 'serif',
+      assetsDir: './assets',
+      distDir: './dist',
+      outputFilename: 'book.md',
+      pdf: options.pdf ?? true,
+      language: options.language ?? 'en',
+      sectionTitles: {
+        '1': 'Section 1'
+      }
+    };
+
+    fs.writeFileSync(configPath, JSON.stringify(templateConfig, null, 2), 'utf8');
+
+    const assetsDir = path.join(projectDir, 'assets');
+    const section1Dir = path.join(assetsDir, 'section-1');
+    fs.mkdirSync(section1Dir, { recursive: true });
+
+    fs.writeFileSync(path.join(section1Dir, '1.1.md'), `# Chapter 1\n`, 'utf8');
+
+    return { configPath, assetsDir };
   }
 
   /**

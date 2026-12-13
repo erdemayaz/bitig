@@ -330,4 +330,36 @@ describe('BookManager', () => {
       );
     });
   });
+
+  describe('initProject', () => {
+    it('should create book.json and sample assets with default and custom options', () => {
+      (fs.existsSync as jest.Mock).mockReturnValue(false);
+
+      const res = BookManager.initProject('/mock/new-book', {
+        title: 'SDK Book',
+        author: 'SDK Author',
+        language: 'en'
+      });
+
+      expect(res.configPath).toBe('/mock/new-book/book.json');
+      expect(res.assetsDir).toBe('/mock/new-book/assets');
+      expect(fs.mkdirSync).toHaveBeenCalled();
+      expect(fs.writeFileSync).toHaveBeenCalledWith(
+        '/mock/new-book/book.json',
+        expect.stringContaining('"title": "SDK Book"'),
+        'utf8'
+      );
+      expect(fs.writeFileSync).toHaveBeenCalledWith(
+        '/mock/new-book/assets/section-1/1.1.md',
+        '# Chapter 1\n',
+        'utf8'
+      );
+    });
+
+    it('should throw if book.json already exists in target directory', () => {
+      (fs.existsSync as jest.Mock).mockReturnValue(true);
+
+      expect(() => BookManager.initProject('/mock/existing')).toThrow('already exists');
+    });
+  });
 });

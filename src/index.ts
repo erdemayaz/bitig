@@ -10,6 +10,7 @@ export { PdfCompiler } from './PdfCompiler';
 export { EpubCompiler } from './EpubCompiler';
 export { BookCompiler } from './BookCompiler';
 export { BookManager } from './BookManager';
+export type { InitProjectOptions } from './BookManager';
 export { BookLinter } from './BookLinter';
 export type { LintMessage } from './BookLinter';
 export { ContextPackager } from './ContextPackager';

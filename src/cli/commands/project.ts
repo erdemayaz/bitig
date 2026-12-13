@@ -1,8 +1,7 @@
-import * as fs from 'fs';
 import * as path from 'path';
 import { BookConfig } from '../../BookConfig';
 import { BookCompiler } from '../../BookCompiler';
-import { BookConfigData } from '../../types';
+import { BookManager } from '../../BookManager';
 import { Locale } from '../../Locale';
 import { DevServer } from '../../DevServer';
 import { CaptureManager } from '../../CaptureManager';
@@ -13,79 +12,18 @@ import { getConfigPath, loadConfig } from '../helpers';
  * Initializes a template project directory in Turkish by default.
  */
 export function handleInit(): void {
-  const currentDir = process.cwd();
-  const configPath = path.join(currentDir, 'book.json');
-
-  if (fs.existsSync(configPath)) {
-    console.error('Error: A book.json file already exists in this directory!');
-    process.exit(1);
-  }
-
-  const templateConfig: BookConfigData = {
-    title: 'Yeni Kitap Başlığı',
-    subtitle: 'Kitap Alt Başlığı',
-    author: 'Yazar Adı',
-    description: 'Kitap açıklaması veya özeti buraya yazılır.',
-    theme: 'serif',
-    assetsDir: './assets',
-    distDir: './dist',
-    outputFilename: 'book.md',
-    epilogueFile: 'epilogue.md',
-    bibliographyFile: 'bibliography.md',
-    pdf: true,
-    language: 'tr',
-    sectionTitles: {
-      '0': 'Giriş ve Önsöz',
-      '1': '1. Bölüm: Temeller',
-      '2': '2. Bölüm: Derin Dalış',
-      '998': 'Son Söz',
-      '999': 'Kaynakça'
-    },
-    citations: [
-      {
-        term: 'kuantum dolanıklığı',
-        replacement: 'kuantum dolanıklığı<sup>[1]</sup>'
-      }
-    ]
-  };
-
   try {
-    fs.writeFileSync(configPath, JSON.stringify(templateConfig, null, 2), 'utf8');
-    console.log(Locale.get('initSuccessJson', 'tr'));
-
-    const assetsDir = path.join(currentDir, 'assets');
-    const section0Dir = path.join(assetsDir, 'section-0');
-    const section1Dir = path.join(assetsDir, 'section-1');
-
-    fs.mkdirSync(section0Dir, { recursive: true });
-    fs.mkdirSync(section1Dir, { recursive: true });
-
-    fs.writeFileSync(
-      path.join(section0Dir, '0.1.md'),
-      `# Giriş ve Önsöz\n\nBu kitap Bitig kullanılarak oluşturulmuştur. Bu giriş veya önsöz bölümüdür.`,
-      'utf8'
-    );
-    fs.writeFileSync(
-      path.join(section1Dir, '1.1.md'),
-      `# Temeller ve Dünya\n\nKuantum dolanıklığı evrenin en derin sırlarından biridir. Bu ilk bölümdür.`,
-      'utf8'
-    );
-    fs.writeFileSync(
-      path.join(assetsDir, 'epilogue.md'),
-      `# Son Söz\n\nBu kitap son söz ile bitmektedir.`,
-      'utf8'
-    );
-    fs.writeFileSync(
-      path.join(assetsDir, 'bibliography.md'),
-      `# Kaynakça\n\n[1] Penrose, R. (1989). The Emperor's New Mind.`,
-      'utf8'
-    );
-
-    console.log(Locale.get('initSuccessChapters', 'tr'));
-    console.log(Locale.get('initSuccessRun', 'tr'));
+    BookManager.initProject(process.cwd());
+    console.log(Locale.get('initSuccessJson', 'en'));
+    console.log(Locale.get('initSuccessChapters', 'en'));
+    console.log(Locale.get('initSuccessRun', 'en'));
   } catch (error) {
     const err = error as Error;
-    console.error(Locale.get('initError', 'tr'), err.message);
+    if (err.message.includes('already exists')) {
+      console.error('Error: A book.json file already exists in this directory!');
+    } else {
+      console.error(Locale.get('initError', 'en'), err.message);
+    }
     process.exit(1);
   }
 }

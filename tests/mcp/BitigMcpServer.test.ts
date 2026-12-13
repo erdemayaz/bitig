@@ -107,7 +107,7 @@ describe('BitigMcpServer (Modules Integration)', () => {
     const statsRes = await client.callTool({ name: 'bitig-stats', arguments: {} });
     const statsJson = JSON.parse((statsRes.content as any)[0].text);
     expect(statsJson.book.title).toBe('MCP Test Book');
-    expect(statsJson.stats.totalChapters).toBeGreaterThanOrEqual(3);
+    expect(statsJson.stats.totalChapters).toBeGreaterThanOrEqual(2);
 
     const checkRes = await client.callTool({ name: 'bitig-check', arguments: {} });
     const checkJson = JSON.parse((checkRes.content as any)[0].text);

@@ -23,15 +23,12 @@ describe('Bitig CLI Integration Tests', () => {
     execSync(`node ${cliPath} init`, { cwd: tempDir });
 
     expect(fs.existsSync(path.join(tempDir, 'book.json'))).toBe(true);
-    expect(fs.existsSync(path.join(tempDir, 'assets/section-0/0.1.md'))).toBe(true);
     expect(fs.existsSync(path.join(tempDir, 'assets/section-1/1.1.md'))).toBe(true);
-    expect(fs.existsSync(path.join(tempDir, 'assets/epilogue.md'))).toBe(true);
-    expect(fs.existsSync(path.join(tempDir, 'assets/bibliography.md'))).toBe(true);
 
     const configContent = fs.readFileSync(path.join(tempDir, 'book.json'), 'utf8');
     const config = JSON.parse(configContent);
-    expect(config.title).toBe('Yeni Kitap Başlığı');
-    expect(config.language).toBe('tr');
+    expect(config.title).toBe('Untitled Book');
+    expect(config.language).toBe('en');
   });
 
   it('should execute scaffolding and directory management commands', () => {
@@ -68,31 +65,30 @@ describe('Bitig CLI Integration Tests', () => {
 
     // Test stats command
     const statsOutput = execSync(`node ${cliPath} stats`, { cwd: tempDir, encoding: 'utf8' });
-    expect(statsOutput).toContain('KİTAP DURUM RAPORU');
-    expect(statsOutput).toContain('Toplam Bölüm:     4');
+    expect(statsOutput).toContain('BOOK STATUS REPORT');
+    expect(statsOutput).toContain('Total Chapters:     1');
 
     // Test check/lint command
     const checkOutput = execSync(`node ${cliPath} check`, { cwd: tempDir, encoding: 'utf8' });
-    expect(checkOutput).toContain('Tanılamalar çalıştırılıyor');
-    // Default template has 1 warning because "Kuantum dolanıklığı" is capitalized but citation term "kuantum dolanıklığı" is lowercase
-    expect(checkOutput).toContain('Tanılama tamamlandı: 0 hata, 1 uyarı bulundu.');
+    expect(checkOutput).toContain('Running book diagnostics...');
+    expect(checkOutput).toContain('Diagnostics finished: 0 errors, 1 warnings found.');
 
     // Test search command
-    const searchOutput = execSync(`node ${cliPath} search "kuantum"`, {
+    const searchOutput = execSync(`node ${cliPath} search "Chapter 1"`, {
       cwd: tempDir,
       encoding: 'utf8'
     });
-    expect(searchOutput).toContain('"kuantum" için arama yapılıyor');
-    expect(searchOutput).toContain('1 eşleşme bulundu');
+    expect(searchOutput).toContain('Searching for "Chapter 1"');
+    expect(searchOutput).toContain('Found 1 match(es):');
 
     // Test context command
     const contextOutput = execSync(`node ${cliPath} context 1.1`, {
       cwd: tempDir,
       encoding: 'utf8'
     });
-    expect(contextOutput).toContain('KİTAP YAZIM BAĞLAM PAKETİ');
-    expect(contextOutput).toContain('Kısım 1, Bölüm 1');
-    expect(contextOutput).toContain('Temeller ve Dünya');
+    expect(contextOutput).toContain('BOOK WRITING CONTEXT PACK');
+    expect(contextOutput).toContain('Section 1, Chapter 1');
+    expect(contextOutput).toContain('Chapter 1');
   });
 
   it('should compile the book to dist outputs including PDF', () => {
@@ -110,28 +106,28 @@ describe('Bitig CLI Integration Tests', () => {
     // Verify metadata structure
     const metaContent = fs.readFileSync(path.join(distPath, 'book-metadata.json'), 'utf8');
     const metadata = JSON.parse(metaContent);
-    expect(metadata.book.title).toBe('Yeni Kitap Başlığı');
-    expect(metadata.stats.totalChapters).toBe(4);
+    expect(metadata.book.title).toBe('Untitled Book');
+    expect(metadata.stats.totalChapters).toBe(1);
   });
 
-  it('should support English localization in CLI outputs', () => {
+  it('should support Turkish localization in CLI outputs', () => {
     execSync(`node ${cliPath} init`, { cwd: tempDir });
 
-    // Modify book.json to use English language
+    // Modify book.json to use Turkish language
     const configPath = path.join(tempDir, 'book.json');
     const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-    config.language = 'en';
+    config.language = 'tr';
     fs.writeFileSync(configPath, JSON.stringify(config, null, 2), 'utf8');
 
-    // Test stats command in English
+    // Test stats command in Turkish
     const statsOutput = execSync(`node ${cliPath} stats`, { cwd: tempDir, encoding: 'utf8' });
-    expect(statsOutput).toContain('BOOK STATUS REPORT');
-    expect(statsOutput).toContain('Total Chapters:     4');
+    expect(statsOutput).toContain('KİTAP DURUM RAPORU');
+    expect(statsOutput).toContain('Toplam Bölüm:     1');
 
-    // Test check command in English
+    // Test check command in Turkish
     const checkOutput = execSync(`node ${cliPath} check`, { cwd: tempDir, encoding: 'utf8' });
-    expect(checkOutput).toContain('Running book diagnostics...');
-    expect(checkOutput).toContain('Diagnostics finished: 0 errors, 1 warnings found.');
+    expect(checkOutput).toContain('Tanılamalar çalıştırılıyor');
+    expect(checkOutput).toContain('Tanılama tamamlandı: 0 hata, 1 uyarı bulundu.');
   });
 
   it('should display the diagnostics guide successfully', () => {
