@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import { BookManager } from '../src/BookManager';
 import { BookConfig } from '../src/BookConfig';
+import { ILogger, noopLogger } from '../src/types';
 
 jest.mock('fs');
 
@@ -360,6 +361,26 @@ describe('BookManager', () => {
       (fs.existsSync as jest.Mock).mockReturnValue(true);
 
       expect(() => BookManager.initProject('/mock/existing')).toThrow('already exists');
+    });
+  });
+
+  describe('custom ILogger injection', () => {
+    it('should route logs to injected custom logger and stay silent with noopLogger', () => {
+      const customLogger: ILogger = {
+        info: jest.fn(),
+        warn: jest.fn(),
+        error: jest.fn()
+      };
+      (fs.readFileSync as jest.Mock).mockReturnValue(JSON.stringify({ title: 'Manager Book' }));
+
+      const customManager = new BookManager(config, './book.json', customLogger);
+      customManager.addSection(3, 'Custom Logged Section');
+      expect(customLogger.info).toHaveBeenCalledWith(expect.stringContaining('3'));
+      expect(consoleSpy).not.toHaveBeenCalled();
+
+      const silentManager = new BookManager(config, './book.json', noopLogger);
+      silentManager.addSection(4, 'Silent Section');
+      expect(consoleSpy).not.toHaveBeenCalled();
     });
   });
 });

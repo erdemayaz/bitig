@@ -62,3 +62,21 @@ export interface BookMemoryData {
   sections: Record<string, MemoryContent>;
   chapters: Record<string, MemoryContent>;
 }
+
+export interface ILogger {
+  info(message: string): void;
+  warn(message: string): void;
+  error(message: string): void;
+}
+
+export const consoleLogger: ILogger = {
+  info: (message: string) => console.log(message),
+  warn: (message: string) => console.warn(message),
+  error: (message: string) => console.error(message)
+};
+
+export const noopLogger: ILogger = {
+  info: () => {},
+  warn: () => {},
+  error: () => {}
+};

@@ -5,6 +5,7 @@ import { BookCompiler } from '../../BookCompiler';
 import { ContextPackager } from '../../ContextPackager';
 import { DiagnosticsManager } from '../../DiagnosticsManager';
 import { MemoryManager } from '../../MemoryManager';
+import { noopLogger } from '../../types';
 import { IMcpModule } from '../interfaces';
 import { WorkspaceResolver } from '../WorkspaceResolver';
 import { jsonResult, textResult, withToolErrorHandling } from './tool-responses';
@@ -40,7 +41,7 @@ export class AiWorkflowTools implements IMcpModule {
       ({ sectionNum, chapterNum, memoryLayers, configPath }) =>
         withToolErrorHandling(() => {
           const { config } = this.workspace.loadConfig(configPath);
-          const compiler = new BookCompiler(config);
+          const compiler = new BookCompiler(config, noopLogger);
           const packager = new ContextPackager(compiler);
           const layers = memoryLayers ?? ['global', 'section', 'chapter'];
           const pack = packager.packageContextFor(sectionNum, chapterNum, layers);
@@ -72,7 +73,7 @@ export class AiWorkflowTools implements IMcpModule {
           const { config } = this.workspace.loadConfig(configPath);
           const projectDir = this.workspace.resolveProjectDir(config);
           const memoryPath = path.join(projectDir, 'memory.json');
-          const memoryManager = new MemoryManager(memoryPath);
+          const memoryManager = new MemoryManager(memoryPath, noopLogger);
 
           if (clear) {
             memoryManager.clear(scope);
@@ -104,8 +105,8 @@ export class AiWorkflowTools implements IMcpModule {
       ({ templateFile, configPath }) =>
         withToolErrorHandling(() => {
           const { config } = this.workspace.loadConfig(configPath);
-          const compiler = new BookCompiler(config);
-          const diagnosticsManager = new DiagnosticsManager(compiler);
+          const compiler = new BookCompiler(config, noopLogger);
+          const diagnosticsManager = new DiagnosticsManager(compiler, noopLogger);
           const resolvedTemplate = templateFile
             ? this.workspace.resolvePath(templateFile)
             : undefined;
@@ -131,8 +132,8 @@ export class AiWorkflowTools implements IMcpModule {
       ({ sectionNum, chapterNum, configPath }) =>
         withToolErrorHandling(() => {
           const { config } = this.workspace.loadConfig(configPath);
-          const compiler = new BookCompiler(config);
-          const diagnosticsManager = new DiagnosticsManager(compiler);
+          const compiler = new BookCompiler(config, noopLogger);
+          const diagnosticsManager = new DiagnosticsManager(compiler, noopLogger);
           const payload = diagnosticsManager.packageContext(sectionNum, chapterNum);
           return textResult(payload);
         })
@@ -153,8 +154,8 @@ export class AiWorkflowTools implements IMcpModule {
       ({ sectionNum, chapterNum, scores, feedback, configPath }) =>
         withToolErrorHandling(() => {
           const { config } = this.workspace.loadConfig(configPath);
-          const compiler = new BookCompiler(config);
-          const diagnosticsManager = new DiagnosticsManager(compiler);
+          const compiler = new BookCompiler(config, noopLogger);
+          const diagnosticsManager = new DiagnosticsManager(compiler, noopLogger);
           const result = diagnosticsManager.reportDiagnosticsData(sectionNum, chapterNum, {
             scores,
             feedback

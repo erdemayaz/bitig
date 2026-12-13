@@ -11,7 +11,7 @@ import { StyleManager } from './StyleManager';
 import { AgentMetadataGenerator } from './AgentMetadataGenerator';
 import { PdfCompiler } from './PdfCompiler';
 import { EpubCompiler } from './EpubCompiler';
-import { SpecialFiles } from './types';
+import { consoleLogger, ILogger, SpecialFiles } from './types';
 import { Locale } from './Locale';
 
 export class BookCompiler {
@@ -19,15 +19,17 @@ export class BookCompiler {
   public sections: Section[];
   public styleManager: StyleManager;
   public metadataGenerator: AgentMetadataGenerator | null;
+  private readonly logger: ILogger;
 
-  constructor(config: BookConfig) {
+  constructor(config: BookConfig, logger: ILogger = consoleLogger) {
     if (!(config instanceof BookConfig)) {
       throw new Error('BookCompiler: "config" must be an instance of BookConfig.');
     }
     this.config = config;
     this.sections = [];
+    this.logger = logger;
 
-    this.styleManager = new StyleManager();
+    this.styleManager = new StyleManager(this.logger);
     if (this.config.customThemePath) {
       this.styleManager.useCustomTheme(this.config.customThemePath);
     } else {
@@ -300,10 +302,10 @@ ${metaTags}  ${styleBlock}
       const pdfCompiler = new PdfCompiler();
 
       const msg = Locale.get('buildGeneratingPdf', this.config.language, { path: pdfOutputPath });
-      console.log(msg);
+      this.logger.info(msg);
       await pdfCompiler.compileToPdf(html, pdfOutputPath);
     } else {
-      console.log(Locale.get('buildPdfSkip', this.config.language));
+      this.logger.info(Locale.get('buildPdfSkip', this.config.language));
     }
 
     // 5. EPUB output (opt-in: epub: true in book.json or --epub CLI flag)
@@ -317,7 +319,7 @@ ${metaTags}  ${styleBlock}
       const epubMsg = Locale.get('buildGeneratingEpub', this.config.language, {
         path: epubOutputPath
       });
-      console.log(epubMsg);
+      this.logger.info(epubMsg);
       await epubCompiler.compileToEpub(epubOutputPath);
     }
   }

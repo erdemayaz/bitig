@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { BookCompiler } from '../../BookCompiler';
 import { BookLinter } from '../../BookLinter';
 import { BookSearcher } from '../../BookSearcher';
+import { noopLogger } from '../../types';
 import { IMcpModule } from '../interfaces';
 import { WorkspaceResolver } from '../WorkspaceResolver';
 import { jsonResult, withToolErrorHandling } from './tool-responses';
@@ -30,7 +31,7 @@ export class InspectionTools implements IMcpModule {
       ({ configPath }) =>
         withToolErrorHandling(() => {
           const { config } = this.workspace.loadConfig(configPath);
-          const compiler = new BookCompiler(config);
+          const compiler = new BookCompiler(config, noopLogger);
           compiler.scanAndLoad();
 
           if (!compiler.metadataGenerator) {
@@ -53,7 +54,7 @@ export class InspectionTools implements IMcpModule {
       ({ configPath }) =>
         withToolErrorHandling(() => {
           const { config } = this.workspace.loadConfig(configPath);
-          const compiler = new BookCompiler(config);
+          const compiler = new BookCompiler(config, noopLogger);
           const linter = new BookLinter(compiler);
           const messages = linter.runAllChecks();
 
@@ -78,7 +79,7 @@ export class InspectionTools implements IMcpModule {
       ({ query, configPath }) =>
         withToolErrorHandling(() => {
           const { config } = this.workspace.loadConfig(configPath);
-          const compiler = new BookCompiler(config);
+          const compiler = new BookCompiler(config, noopLogger);
           const searcher = new BookSearcher(compiler);
           const results = searcher.search(query);
 

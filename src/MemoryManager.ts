@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { BookMemoryData, MemoryContent } from './types';
+import { BookMemoryData, consoleLogger, ILogger, MemoryContent } from './types';
 import { Locale } from './Locale';
 
 const emptyMemory = (): MemoryContent => ({
@@ -18,9 +18,11 @@ const defaultMemoryData = (): BookMemoryData => ({
 export class MemoryManager {
   public memoryPath: string;
   public data: BookMemoryData;
+  private readonly logger: ILogger;
 
-  constructor(memoryPath: string) {
+  constructor(memoryPath: string, logger: ILogger = consoleLogger) {
     this.memoryPath = path.resolve(memoryPath);
+    this.logger = logger;
     this.data = defaultMemoryData();
     this.loadMemory();
   }
@@ -56,7 +58,7 @@ export class MemoryManager {
         this._sanitizeMemoryContent(this.data.chapters[k])
       );
     } catch (err) {
-      console.warn(
+      this.logger.warn(
         `Warning: Failed to parse memory file. Initializing empty memory. Error: ${(err as Error).message}`
       );
       this.data = defaultMemoryData();

@@ -3,6 +3,7 @@ import * as path from 'path';
 import { BookCompiler } from './BookCompiler';
 import { Chapter } from './Chapter';
 import { Locale } from './Locale';
+import { consoleLogger, ILogger } from './types';
 
 export interface QualityGuidelines {
   projectType: string;
@@ -18,9 +19,11 @@ export interface DiagnosticResult {
 
 export class DiagnosticsManager {
   public compiler: BookCompiler;
+  private readonly logger: ILogger;
 
-  constructor(compiler: BookCompiler) {
+  constructor(compiler: BookCompiler, logger: ILogger = consoleLogger) {
     this.compiler = compiler;
+    this.logger = logger;
   }
 
   public getGuidelinesPath(): string {
@@ -109,7 +112,7 @@ export class DiagnosticsManager {
     }
 
     fs.writeFileSync(guidelinesPath, JSON.stringify(guidelines, null, 2), 'utf8');
-    console.log(`Initialized quality guidelines at: ${guidelinesPath}`);
+    this.logger.info(`Initialized quality guidelines at: ${guidelinesPath}`);
   }
 
   public packageContext(sectionNum: number, chapterNum: number): string {
@@ -234,12 +237,12 @@ ${targetChapter.rawContent}
 
     const sep = `+${'-'.repeat(col1)}+${'-'.repeat(col2)}+${'-'.repeat(col3)}+${'-'.repeat(col4)}+`;
 
-    console.log(`\nDiagnostic Report for Chapter ${sectionNum}.${chapterNum}`);
-    console.log(sep);
-    console.log(
+    this.logger.info(`\nDiagnostic Report for Chapter ${sectionNum}.${chapterNum}`);
+    this.logger.info(sep);
+    this.logger.info(
       `| ${'Criteria'.padEnd(col1 - 2)} | ${'Score'.padEnd(col2 - 2)} | ${'Weight'.padEnd(col3 - 2)} | ${'Weighted'.padEnd(col4 - 2)} |`
     );
-    console.log(sep);
+    this.logger.info(sep);
 
     for (const row of rows) {
       const cStr =
@@ -248,18 +251,18 @@ ${targetChapter.rawContent}
       const weightStr = row.weight.toFixed(2);
       const wScoreStr = row.weightedScore.toFixed(2);
 
-      console.log(
+      this.logger.info(
         `| ${cStr.padEnd(col1 - 2)} | ${scoreStr.padEnd(col2 - 2)} | ${weightStr.padEnd(col3 - 2)} | ${wScoreStr.padEnd(col4 - 2)} |`
       );
     }
-    console.log(sep);
-    console.log(
+    this.logger.info(sep);
+    this.logger.info(
       `| ${'FINAL SCORE'.padEnd(col1 - 2)} | ${''.padEnd(col2 - 2)} | ${''.padEnd(col3 - 2)} | ${normalizedFinalScore.toFixed(2).padEnd(col4 - 2)} |`
     );
-    console.log(sep);
+    this.logger.info(sep);
 
     if (agentResult.feedback) {
-      console.log(`\nFeedback:\n${agentResult.feedback}\n`);
+      this.logger.info(`\nFeedback:\n${agentResult.feedback}\n`);
     }
 
     const projectDir = path.dirname(this.compiler.config.assetsDir);
@@ -284,7 +287,7 @@ ${targetChapter.rawContent}
     };
 
     fs.writeFileSync(logPath, JSON.stringify(finalReport, null, 2), 'utf8');
-    console.log(`Diagnostic report saved to: ${logPath}`);
+    this.logger.info(`Diagnostic report saved to: ${logPath}`);
 
     return { logPath, report: finalReport };
   }

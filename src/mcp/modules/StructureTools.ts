@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { BookManager } from '../../BookManager';
+import { noopLogger } from '../../types';
 import { IMcpModule } from '../interfaces';
 import { WorkspaceResolver } from '../WorkspaceResolver';
 import { jsonResult, withToolErrorHandling } from './tool-responses';
@@ -32,7 +33,7 @@ export class StructureTools implements IMcpModule {
       ({ sectionNum, title, configPath }) =>
         withToolErrorHandling(() => {
           const { config, resolvedConfigPath } = this.workspace.loadConfig(configPath);
-          const manager = new BookManager(config, resolvedConfigPath);
+          const manager = new BookManager(config, resolvedConfigPath, noopLogger);
           manager.addSection(sectionNum, title);
           return jsonResult({ success: true, sectionNum, title });
         })
@@ -52,7 +53,7 @@ export class StructureTools implements IMcpModule {
       ({ sectionNum, chapterNum, title, configPath }) =>
         withToolErrorHandling(() => {
           const { config, resolvedConfigPath } = this.workspace.loadConfig(configPath);
-          const manager = new BookManager(config, resolvedConfigPath);
+          const manager = new BookManager(config, resolvedConfigPath, noopLogger);
           manager.addChapter(sectionNum, chapterNum, title);
           return jsonResult({ success: true, sectionNum, chapterNum, title });
         })
@@ -73,7 +74,7 @@ export class StructureTools implements IMcpModule {
       ({ fromSection, fromChapter, toSection, toChapter, configPath }) =>
         withToolErrorHandling(() => {
           const { config, resolvedConfigPath } = this.workspace.loadConfig(configPath);
-          const manager = new BookManager(config, resolvedConfigPath);
+          const manager = new BookManager(config, resolvedConfigPath, noopLogger);
           manager.moveChapter(fromSection, fromChapter, toSection, toChapter);
           return jsonResult({
             success: true,
@@ -96,7 +97,7 @@ export class StructureTools implements IMcpModule {
       ({ sectionNum, chapterNum, configPath }) =>
         withToolErrorHandling(() => {
           const { config, resolvedConfigPath } = this.workspace.loadConfig(configPath);
-          const manager = new BookManager(config, resolvedConfigPath);
+          const manager = new BookManager(config, resolvedConfigPath, noopLogger);
           manager.deleteChapter(sectionNum, chapterNum);
           return jsonResult({
             deleted: true,
@@ -124,7 +125,7 @@ export class StructureTools implements IMcpModule {
           }
 
           const { config, resolvedConfigPath } = this.workspace.loadConfig(configPath);
-          const manager = new BookManager(config, resolvedConfigPath);
+          const manager = new BookManager(config, resolvedConfigPath, noopLogger);
           manager.updateChapterMetadata(sectionNum, chapterNum, { title, synopsis });
           return jsonResult({
             updated: true,

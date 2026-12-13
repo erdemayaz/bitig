@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { BookCompiler } from '../../BookCompiler';
 import { BookManager } from '../../BookManager';
 import { CaptureManager } from '../../CaptureManager';
+import { noopLogger } from '../../types';
 import { IMcpModule } from '../interfaces';
 import { WorkspaceResolver } from '../WorkspaceResolver';
 import { jsonResult, withToolErrorHandling } from './tool-responses';
@@ -80,7 +81,7 @@ export class ProjectTools implements IMcpModule {
           if (pdf !== undefined) config.pdf = pdf;
           if (epub !== undefined) config.epub = epub;
 
-          const compiler = new BookCompiler(config);
+          const compiler = new BookCompiler(config, noopLogger);
           compiler.scanAndLoad();
           await compiler.writeOutputs();
 
@@ -119,7 +120,7 @@ export class ProjectTools implements IMcpModule {
             : path.join(config.distDir, 'screenshots');
 
           const startTime = Date.now() - 5;
-          const captureManager = new CaptureManager(config, resolvedConfigPath);
+          const captureManager = new CaptureManager(config, resolvedConfigPath, noopLogger);
 
           if (epubChapter) {
             await captureManager.captureEpubChapter(epubChapter, resolvedOutputDir);

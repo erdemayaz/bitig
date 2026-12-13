@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { BookConfig } from './BookConfig';
-import { BookConfigData } from './types';
+import { BookConfigData, consoleLogger, ILogger } from './types';
 import { Locale } from './Locale';
 
 export interface InitProjectOptions {
@@ -17,10 +17,12 @@ export interface InitProjectOptions {
 export class BookManager {
   public config: BookConfig;
   public configPath: string;
+  private readonly logger: ILogger;
 
-  constructor(config: BookConfig, configPath: string) {
+  constructor(config: BookConfig, configPath: string, logger: ILogger = consoleLogger) {
     this.config = config;
     this.configPath = path.resolve(configPath);
+    this.logger = logger;
   }
 
   /**
@@ -85,7 +87,9 @@ export class BookManager {
     rawData.sectionTitles[String(sectionNum)] = title;
     this._writeRawConfig(rawData);
 
-    console.log(Locale.get('managerSectionCreated', this.config.language, { sectionNum, title }));
+    this.logger.info(
+      Locale.get('managerSectionCreated', this.config.language, { sectionNum, title })
+    );
   }
 
   /**
@@ -125,7 +129,7 @@ export class BookManager {
     });
     fs.writeFileSync(filePath, templateContent, 'utf8');
 
-    console.log(Locale.get('managerChapterCreated', this.config.language, { filePath }));
+    this.logger.info(Locale.get('managerChapterCreated', this.config.language, { filePath }));
   }
 
   /**
@@ -156,7 +160,7 @@ export class BookManager {
     }
 
     fs.renameSync(fromPath, toPath);
-    console.log(Locale.get('managerChapterMoved', this.config.language, { fromPath, toPath }));
+    this.logger.info(Locale.get('managerChapterMoved', this.config.language, { fromPath, toPath }));
   }
 
   /**
@@ -173,7 +177,7 @@ export class BookManager {
     }
 
     fs.unlinkSync(filePath);
-    console.log(Locale.get('managerChapterDeleted', this.config.language, { filePath }));
+    this.logger.info(Locale.get('managerChapterDeleted', this.config.language, { filePath }));
   }
 
   /**
@@ -194,7 +198,7 @@ export class BookManager {
       }
       rawData.synopses[`${sectionNum}.${chapterNum}`] = options.synopsis;
       this._writeRawConfig(rawData);
-      console.log(
+      this.logger.info(
         Locale.get('managerSynopsisUpdated', this.config.language, {
           coords: `${sectionNum}.${chapterNum}`
         })
@@ -232,7 +236,7 @@ export class BookManager {
       }
 
       fs.writeFileSync(filePath, content, 'utf8');
-      console.log(
+      this.logger.info(
         Locale.get('managerTitleUpdated', this.config.language, {
           filePath,
           title: options.title
