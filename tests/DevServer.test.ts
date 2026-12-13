@@ -1,4 +1,5 @@
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import * as http from 'http';
 import { DevServer } from '../src/DevServer';
@@ -31,7 +32,7 @@ jest.mock('http', () => {
   };
 });
 
-const testDir = path.resolve(__dirname, 'temp-devserver-test');
+const testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bitig-devserver-test-'));
 
 describe('DevServer', () => {
   let config: BookConfig;
@@ -421,12 +422,13 @@ describe('DevServer', () => {
     await server.start();
 
     const port = server.getPort();
-    await new Promise<void>((resolve) => {
-      http.get(`http://localhost:${port}/%ff`, (res) => {
+    await new Promise<void>((resolve, reject) => {
+      const req = http.get(`http://localhost:${port}/%ff`, { agent: false }, (res) => {
         expect(res.statusCode).toBe(400);
+        res.on('end', () => resolve());
         res.resume();
-        resolve();
       });
+      req.on('error', reject);
     });
 
     await server.stop();
@@ -458,13 +460,14 @@ describe('DevServer', () => {
     await server.start();
 
     const port = server.getPort();
-    await new Promise<void>((resolve) => {
-      http.get(`http://localhost:${port}/file.unknown`, (res) => {
+    await new Promise<void>((resolve, reject) => {
+      const req = http.get(`http://localhost:${port}/file.unknown`, { agent: false }, (res) => {
         expect(res.statusCode).toBe(200);
         expect(res.headers['content-type']).toBe('application/octet-stream');
+        res.on('end', () => resolve());
         res.resume();
-        resolve();
       });
+      req.on('error', reject);
     });
 
     await server.stop();

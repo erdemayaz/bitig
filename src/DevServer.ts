@@ -109,6 +109,9 @@ export class DevServer {
         activeServer.close(() => {
           resolve();
         });
+        if (typeof activeServer.closeAllConnections === 'function') {
+          activeServer.closeAllConnections();
+        }
       });
       this.server = null;
     }
