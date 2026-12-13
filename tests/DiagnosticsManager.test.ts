@@ -239,5 +239,20 @@ describe('DiagnosticsManager', () => {
       expect(savedLog.finalScore).toBe(86); // (90*0.6) + (80*0.4) = 54 + 32 = 86
       expect(savedLog.feedback).toBe('Good job overall.');
     });
+
+    it('should return structured report and formattedTable without logging in reportDiagnosticsData', () => {
+      (fs.existsSync as jest.Mock).mockReturnValue(true);
+      (fs.readFileSync as jest.Mock).mockReturnValue(JSON.stringify(validGuidelines));
+
+      const result = manager.reportDiagnosticsData(1, 1, {
+        scores: { TestCriteria1: 90, TestCriteria2: 80 },
+        feedback: 'Clean SDK output.'
+      });
+
+      expect(consoleSpy).not.toHaveBeenCalled();
+      expect(result.report.finalScore).toBe(86);
+      expect(result.formattedTable).toContain('Diagnostic Report for Chapter 1.1');
+      expect(result.formattedTable).toContain('Clean SDK output.');
+    });
   });
 });
