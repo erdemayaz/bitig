@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as http from 'http';
 import * as os from 'os';
 import * as path from 'path';
+import { Readable } from 'stream';
 import { McpTransportFactory } from '../../src/mcp/McpTransportFactory';
 import { HttpMcpTransport } from '../../src/mcp/transports/HttpMcpTransport';
 import { StdioMcpTransport } from '../../src/mcp/transports/StdioMcpTransport';
@@ -9,9 +10,18 @@ import { StdioMcpTransport } from '../../src/mcp/transports/StdioMcpTransport';
 function createMockRequest(
   url: string,
   method: string,
-  headers: Record<string, string> = {}
+  headers: Record<string, string> = {},
+  body?: unknown
 ): http.IncomingMessage {
-  return { url, method, headers } as unknown as http.IncomingMessage;
+  const payload = body !== undefined ? JSON.stringify(body) : '';
+  const stream = Readable.from(payload ? [Buffer.from(payload, 'utf8')] : []);
+  const rawHeaders = Object.entries(headers).flat();
+  return Object.assign(stream, {
+    url,
+    method,
+    headers,
+    rawHeaders
+  }) as unknown as http.IncomingMessage;
 }
 
 function createMockResponse() {
@@ -24,15 +34,21 @@ function createMockResponse() {
     get headersSent() {
       return headersSent;
     },
+    setHeader: jest.fn().mockReturnThis(),
+    getHeader: jest.fn(),
     writeHead: jest.fn((code: number, hdrs?: Record<string, string>) => {
       statusCode = code;
       if (hdrs) headers = hdrs;
       headersSent = true;
       return res;
     }),
-    end: jest.fn((chunk?: string) => {
-      if (chunk) body += chunk;
-    })
+    write: jest.fn().mockReturnValue(true),
+    end: jest.fn((chunk?: string | Buffer) => {
+      if (chunk) body += chunk.toString();
+    }),
+    on: jest.fn().mockReturnThis(),
+    once: jest.fn().mockReturnThis(),
+    emit: jest.fn()
   } as unknown as http.ServerResponse;
 
   return {
@@ -160,5 +176,41 @@ describe('McpTransportFactory & Transports', () => {
       connectSpy.mockRestore();
       errSpy.mockRestore();
     }
+  });
+
+  it('should initialize an MCP session on POST /mcp and clean it up on stop()', async () => {
+    const transport = new HttpMcpTransport(() => McpTransportFactory.createServer(tempRoot), {
+      host: '127.0.0.1',
+      port: 3001
+    });
+
+    const initReq = createMockRequest(
+      '/mcp',
+      'POST',
+      {
+        host: '127.0.0.1:3001',
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream'
+      },
+      {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2025-03-26',
+          capabilities: {},
+          clientInfo: { name: 'jest-client', version: '1.0.0' }
+        }
+      }
+    );
+
+    const initRes = createMockResponse();
+    await transport.handleHttpRequest(initReq, initRes.res);
+
+    expect(initRes.getStatus()).toBe(200);
+    expect(transport.getActiveSessionCount()).toBe(1);
+
+    await transport.stop();
+    expect(transport.getActiveSessionCount()).toBe(0);
   });
 });
