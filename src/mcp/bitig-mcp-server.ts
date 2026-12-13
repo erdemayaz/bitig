@@ -40,6 +40,6 @@ export class BitigMcpServer {
     } catch {
       // Fallback to default version
     }
-    return '1.0.5';
+    return '2.0.0';
   }
 }

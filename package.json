@@ -1,6 +1,6 @@
 {
   "name": "@erdemayaz/bitig",
-  "version": "1.0.5",
+  "version": "2.0.0",
   "description": "TypeScript OOP-based book compiling and formatting package with Puppeteer PDF generation and AI agent metadata support.",
   "main": "dist/index.js",
   "repository": {
