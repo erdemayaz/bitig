@@ -1,9 +1,9 @@
-import { BookConfig } from '../../BookConfig';
-import { BookCompiler } from '../../BookCompiler';
-import { BookManager } from '../../BookManager';
-import { BookLinter } from '../../BookLinter';
-import { BookSearcher } from '../../BookSearcher';
-import { CliLocale } from '../CliLocale';
+import { BookConfig } from '../../book-config';
+import { BookCompiler } from '../../book-compiler';
+import { BookManager } from '../../book-manager';
+import { BookLinter } from '../../book-linter';
+import { BookSearcher } from '../../book-searcher';
+import { CliLocale } from '../cli-locale';
 import { CliArgs } from '../types';
 import { getConfigPath, loadConfig, parseCoords } from '../helpers';
 

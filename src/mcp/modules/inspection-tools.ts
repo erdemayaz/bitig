@@ -1,11 +1,11 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { BookCompiler } from '../../BookCompiler';
-import { BookLinter } from '../../BookLinter';
-import { BookSearcher } from '../../BookSearcher';
+import { BookCompiler } from '../../book-compiler';
+import { BookLinter } from '../../book-linter';
+import { BookSearcher } from '../../book-searcher';
 import { noopLogger } from '../../types';
 import { IMcpModule } from '../interfaces';
-import { WorkspaceResolver } from '../WorkspaceResolver';
+import { WorkspaceResolver } from '../workspace-resolver';
 import { jsonResult, withToolErrorHandling } from './tool-responses';
 
 /**

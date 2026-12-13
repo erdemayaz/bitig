@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { BookMemoryData, consoleLogger, ILogger, MemoryContent } from './types';
-import { Locale } from './Locale';
+import { Locale } from './locale';
 
 const emptyMemory = (): MemoryContent => ({
   feedback: [],

@@ -1,6 +1,6 @@
-import { Section } from './Section';
-import { TextProcessor } from './TextProcessor';
-import { Locale } from './Locale';
+import { Section } from './section';
+import { TextProcessor } from './text-processor';
+import { Locale } from './locale';
 
 export class TOCGenerator {
   /**

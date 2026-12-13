@@ -1,13 +1,13 @@
-import { BitigMcpServer } from './BitigMcpServer';
+import { BitigMcpServer } from './bitig-mcp-server';
 import { IMcpTransport, McpServerOptions } from './interfaces';
-import { WorkspaceResolver } from './WorkspaceResolver';
-import { AiWorkflowTools } from './modules/AiWorkflowTools';
-import { BitigResources } from './modules/BitigResources';
-import { InspectionTools } from './modules/InspectionTools';
-import { ProjectTools } from './modules/ProjectTools';
-import { StructureTools } from './modules/StructureTools';
-import { HttpMcpTransport } from './transports/HttpMcpTransport';
-import { StdioMcpTransport } from './transports/StdioMcpTransport';
+import { WorkspaceResolver } from './workspace-resolver';
+import { AiWorkflowTools } from './modules/ai-workflow-tools';
+import { BitigResources } from './modules/bitig-resources';
+import { InspectionTools } from './modules/inspection-tools';
+import { ProjectTools } from './modules/project-tools';
+import { StructureTools } from './modules/structure-tools';
+import { HttpMcpTransport } from './transports/http-mcp-transport';
+import { StdioMcpTransport } from './transports/stdio-mcp-transport';
 
 /**
  * Factory responsible for assembling BitigMcpServer modules and instantiating

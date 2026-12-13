@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { BookConfig } from './BookConfig';
-import { Locale } from './Locale';
+import { BookConfig } from './book-config';
+import { Locale } from './locale';
 import { PREDEFINED_THEMES } from './styles';
 import { consoleLogger, ILogger } from './types';
 

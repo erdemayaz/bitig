@@ -1,4 +1,4 @@
-import { Locale } from '../Locale';
+import { Locale } from '../locale';
 
 /**
  * CLI-specific localized messages (errors, init prompts) separated from core SDK Locale.

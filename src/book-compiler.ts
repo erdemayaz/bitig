@@ -2,17 +2,17 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { marked } from 'marked';
 
-import { BookConfig } from './BookConfig';
-import { Chapter } from './Chapter';
-import { Section } from './Section';
-import { TextProcessor } from './TextProcessor';
-import { TOCGenerator } from './TOCGenerator';
-import { StyleManager } from './StyleManager';
-import { AgentMetadataGenerator } from './AgentMetadataGenerator';
-import { PdfCompiler } from './PdfCompiler';
-import { EpubCompiler } from './EpubCompiler';
+import { BookConfig } from './book-config';
+import { Chapter } from './chapter';
+import { Section } from './section';
+import { TextProcessor } from './text-processor';
+import { TOCGenerator } from './toc-generator';
+import { StyleManager } from './style-manager';
+import { AgentMetadataGenerator } from './agent-metadata-generator';
+import { PdfCompiler } from './pdf-compiler';
+import { EpubCompiler } from './epub-compiler';
 import { consoleLogger, ILogger, SpecialFiles } from './types';
-import { Locale } from './Locale';
+import { Locale } from './locale';
 
 export class BookCompiler {
   public config: BookConfig;

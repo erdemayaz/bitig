@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { BookConfig } from '../BookConfig';
+import { BookConfig } from '../book-config';
 
 /**
  * Resolves and validates file paths and BookConfig instances within a confined root directory.

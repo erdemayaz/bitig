@@ -1,11 +1,11 @@
 import puppeteer from 'puppeteer';
 import * as fs from 'fs';
 import * as path from 'path';
-import { BookConfig } from './BookConfig';
+import { BookConfig } from './book-config';
 import { CaptureOptions, consoleLogger, ILogger } from './types';
-import { Locale } from './Locale';
-import { BookCompiler } from './BookCompiler';
-import { EpubCompiler } from './EpubCompiler';
+import { Locale } from './locale';
+import { BookCompiler } from './book-compiler';
+import { EpubCompiler } from './epub-compiler';
 
 export class CaptureManager {
   private config: BookConfig;

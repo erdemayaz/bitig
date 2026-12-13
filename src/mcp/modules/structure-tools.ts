@@ -1,9 +1,9 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { BookManager } from '../../BookManager';
+import { BookManager } from '../../book-manager';
 import { noopLogger } from '../../types';
 import { IMcpModule } from '../interfaces';
-import { WorkspaceResolver } from '../WorkspaceResolver';
+import { WorkspaceResolver } from '../workspace-resolver';
 import { jsonResult, withToolErrorHandling } from './tool-responses';
 
 /**

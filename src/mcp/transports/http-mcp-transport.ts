@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import * as http from 'http';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import { BitigMcpServer } from '../BitigMcpServer';
+import { BitigMcpServer } from '../bitig-mcp-server';
 import { IMcpTransport } from '../interfaces';
 
 export interface HttpMcpTransportConfig {

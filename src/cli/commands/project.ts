@@ -1,10 +1,10 @@
 import * as path from 'path';
-import { BookConfig } from '../../BookConfig';
-import { BookCompiler } from '../../BookCompiler';
-import { BookManager } from '../../BookManager';
-import { CliLocale } from '../CliLocale';
-import { DevServer } from '../../DevServer';
-import { CaptureManager } from '../../CaptureManager';
+import { BookConfig } from '../../book-config';
+import { BookCompiler } from '../../book-compiler';
+import { BookManager } from '../../book-manager';
+import { CliLocale } from '../cli-locale';
+import { DevServer } from '../../dev-server';
+import { CaptureManager } from '../../capture-manager';
 import { CliArgs } from '../types';
 import { getConfigPath, loadConfig } from '../helpers';
 

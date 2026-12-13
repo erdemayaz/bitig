@@ -1,5 +1,5 @@
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { BitigMcpServer } from '../BitigMcpServer';
+import { BitigMcpServer } from '../bitig-mcp-server';
 import { IMcpTransport } from '../interfaces';
 
 /**

@@ -1,9 +1,9 @@
 import * as http from 'http';
 import * as fs from 'fs';
 import * as path from 'path';
-import { BookConfig } from './BookConfig';
-import { BookCompiler } from './BookCompiler';
-import { Locale } from './Locale';
+import { BookConfig } from './book-config';
+import { BookCompiler } from './book-compiler';
+import { Locale } from './locale';
 import { consoleLogger, ILogger } from './types';
 
 export class DevServer {

@@ -1,5 +1,5 @@
 import * as path from 'path';
-import { McpTransportFactory } from '../../mcp/McpTransportFactory';
+import { McpTransportFactory } from '../../mcp/mcp-transport-factory';
 import { McpTransportMode } from '../../mcp/interfaces';
 import { CliArgs } from '../types';
 

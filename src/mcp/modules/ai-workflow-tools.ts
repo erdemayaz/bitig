@@ -1,13 +1,13 @@
 import * as path from 'path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { BookCompiler } from '../../BookCompiler';
-import { ContextPackager } from '../../ContextPackager';
-import { DiagnosticsManager } from '../../DiagnosticsManager';
-import { MemoryManager } from '../../MemoryManager';
+import { BookCompiler } from '../../book-compiler';
+import { ContextPackager } from '../../context-packager';
+import { DiagnosticsManager } from '../../diagnostics-manager';
+import { MemoryManager } from '../../memory-manager';
 import { noopLogger } from '../../types';
 import { IMcpModule } from '../interfaces';
-import { WorkspaceResolver } from '../WorkspaceResolver';
+import { WorkspaceResolver } from '../workspace-resolver';
 import { jsonResult, textResult, withToolErrorHandling } from './tool-responses';
 
 /**

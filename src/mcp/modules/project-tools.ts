@@ -3,12 +3,12 @@ import * as path from 'path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
-import { BookCompiler } from '../../BookCompiler';
-import { BookManager } from '../../BookManager';
-import { CaptureManager } from '../../CaptureManager';
+import { BookCompiler } from '../../book-compiler';
+import { BookManager } from '../../book-manager';
+import { CaptureManager } from '../../capture-manager';
 import { noopLogger } from '../../types';
 import { IMcpModule } from '../interfaces';
-import { WorkspaceResolver } from '../WorkspaceResolver';
+import { WorkspaceResolver } from '../workspace-resolver';
 import { jsonResult, withToolErrorHandling } from './tool-responses';
 
 /**

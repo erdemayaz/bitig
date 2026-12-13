@@ -1,8 +1,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { BookConfig } from './BookConfig';
+import { BookConfig } from './book-config';
 import { BookConfigData, consoleLogger, ILogger } from './types';
-import { Locale } from './Locale';
+import { Locale } from './locale';
 
 export interface InitProjectOptions {
   title?: string;

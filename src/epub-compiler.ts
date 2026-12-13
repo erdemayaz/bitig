@@ -3,12 +3,12 @@ import JSZip from 'jszip';
 import * as fs from 'fs';
 import { marked } from 'marked';
 
-import { BookConfig } from './BookConfig';
-import { Section } from './Section';
-import { Chapter } from './Chapter';
-import { StyleManager } from './StyleManager';
-import { TextProcessor } from './TextProcessor';
-import { Locale } from './Locale';
+import { BookConfig } from './book-config';
+import { Section } from './section';
+import { Chapter } from './chapter';
+import { StyleManager } from './style-manager';
+import { TextProcessor } from './text-processor';
+import { Locale } from './locale';
 
 /**
  * Compiles a bitig book project into a standard EPUB 3 archive.

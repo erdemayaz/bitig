@@ -1,4 +1,4 @@
-import { BookCompiler } from './BookCompiler';
+import { BookCompiler } from './book-compiler';
 
 export interface SearchResult {
   file: string;

@@ -1,8 +1,8 @@
 import * as path from 'path';
-import { BookCompiler } from './BookCompiler';
-import { Chapter } from './Chapter';
-import { Locale } from './Locale';
-import { MemoryManager } from './MemoryManager';
+import { BookCompiler } from './book-compiler';
+import { Chapter } from './chapter';
+import { Locale } from './locale';
+import { MemoryManager } from './memory-manager';
 
 export class ContextPackager {
   public compiler: BookCompiler;

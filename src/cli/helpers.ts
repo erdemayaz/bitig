@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { BookConfig } from '../BookConfig';
+import { BookConfig } from '../book-config';
 
 /**
  * Resolves the book.json configuration path.

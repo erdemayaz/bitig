@@ -1,5 +1,5 @@
-import { BookConfig } from './BookConfig';
-import { Section } from './Section';
+import { BookConfig } from './book-config';
+import { Section } from './section';
 
 export interface ChapterMetadata {
   chapterNum: number;

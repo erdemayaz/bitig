@@ -1,4 +1,4 @@
-import { Chapter } from './Chapter';
+import { Chapter } from './chapter';
 
 export class Section {
   public sectionNum: number;

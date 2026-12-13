@@ -3,7 +3,7 @@ import * as path from 'path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { IMcpModule } from '../interfaces';
-import { WorkspaceResolver } from '../WorkspaceResolver';
+import { WorkspaceResolver } from '../workspace-resolver';
 
 /**
  * Registers read-only Bitig resources (guides, config, memory) and workflow prompts.

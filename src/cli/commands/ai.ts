@@ -1,10 +1,10 @@
 import * as path from 'path';
-import { BookConfig } from '../../BookConfig';
-import { BookCompiler } from '../../BookCompiler';
-import { ContextPackager } from '../../ContextPackager';
-import { MemoryManager } from '../../MemoryManager';
-import { DiagnosticsManager } from '../../DiagnosticsManager';
-import { CliLocale } from '../CliLocale';
+import { BookConfig } from '../../book-config';
+import { BookCompiler } from '../../book-compiler';
+import { ContextPackager } from '../../context-packager';
+import { MemoryManager } from '../../memory-manager';
+import { DiagnosticsManager } from '../../diagnostics-manager';
+import { CliLocale } from '../cli-locale';
 import { CliArgs } from '../types';
 import { loadConfig, parseCoords } from '../helpers';
 

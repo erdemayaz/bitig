@@ -1,8 +1,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { BookCompiler } from './BookCompiler';
-import { Chapter } from './Chapter';
-import { Locale } from './Locale';
+import { BookCompiler } from './book-compiler';
+import { Chapter } from './chapter';
+import { Locale } from './locale';
 
 export interface LintMessage {
   type: 'error' | 'warning';
