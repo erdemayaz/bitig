@@ -1,4 +1,6 @@
 export * from './types';
+export { BitigError } from './errors';
+export type { BitigErrorCode } from './errors';
 export { BookConfig } from './book-config';
 export { Chapter } from './chapter';
 export { Section } from './section';

@@ -7,6 +7,7 @@ import { Section } from './section';
 import { Chapter } from './chapter';
 import { StyleManager } from './style-manager';
 import { TextProcessor } from './text-processor';
+import { BitigError } from './errors';
 import { Locale } from './locale';
 
 /**
@@ -137,11 +138,17 @@ export class EpubCompiler {
   public renderChapterXhtml(sectionNum: number, chapterNum: number): string {
     const section = this.sections.find((s) => s.sectionNum === sectionNum);
     if (!section) {
-      throw new Error(`EpubCompiler: section ${sectionNum} not found.`);
+      throw new BitigError('SECTION_NOT_FOUND', `EpubCompiler: section ${sectionNum} not found.`, {
+        sectionNum
+      });
     }
     const chapter = section.chapters.find((c) => c.chapterNum === chapterNum);
     if (!chapter) {
-      throw new Error(`EpubCompiler: chapter ${sectionNum}.${chapterNum} not found.`);
+      throw new BitigError(
+        'CHAPTER_NOT_FOUND',
+        `EpubCompiler: chapter ${sectionNum}.${chapterNum} not found.`,
+        { sectionNum, chapterNum }
+      );
     }
     return this._generateChapterXhtml(section, chapter);
   }

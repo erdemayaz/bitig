@@ -6,6 +6,7 @@ import { CaptureOptions, consoleLogger, ILogger } from './types';
 import { Locale } from './locale';
 import { BookCompiler } from './book-compiler';
 import { EpubCompiler } from './epub-compiler';
+import { BitigError } from './errors';
 
 export class CaptureManager {
   private config: BookConfig;
@@ -190,7 +191,13 @@ export class CaptureManager {
 
         const element = await page.$(selector);
         if (!element) {
-          throw new Error(`Element not found for selector: ${selector}`);
+          throw new BitigError(
+            'SELECTOR_NOT_FOUND',
+            `Element not found for selector: ${selector}`,
+            {
+              selector
+            }
+          );
         }
 
         const destPath = path.join(outputDir, `${fileSuffix}.png`);
@@ -198,7 +205,11 @@ export class CaptureManager {
         this.logger.info(Locale.get('captureSaved', this.config.language, { path: destPath }));
       }
     } catch (err: any) {
-      throw new Error(Locale.get('captureFailed', this.config.language, { error: err.message }));
+      throw new BitigError(
+        err instanceof BitigError ? err.code : 'CAPTURE_FAILED',
+        Locale.get('captureFailed', this.config.language, { error: err.message }),
+        err instanceof BitigError ? err.details : undefined
+      );
     } finally {
       if (browser) {
         await browser.close();
@@ -216,12 +227,20 @@ export class CaptureManager {
   public async captureEpubChapter(coords: string, outputDir: string): Promise<void> {
     const parts = coords.split('.');
     if (parts.length < 2) {
-      throw new Error(`Invalid EPUB chapter coordinates: "${coords}". Expected format: "1.2"`);
+      throw new BitigError(
+        'INVALID_COORDINATES',
+        `Invalid EPUB chapter coordinates: "${coords}". Expected format: "1.2"`,
+        { coords }
+      );
     }
     const sectionNum = parseInt(parts[0], 10);
     const chapterNum = parseInt(parts[1], 10);
     if (isNaN(sectionNum) || isNaN(chapterNum)) {
-      throw new Error(`Invalid EPUB chapter coordinates: "${coords}". Must be numeric.`);
+      throw new BitigError(
+        'INVALID_COORDINATES',
+        `Invalid EPUB chapter coordinates: "${coords}". Must be numeric.`,
+        { coords }
+      );
     }
 
     this.logger.info(Locale.get('captureEpubChapter', this.config.language, { coords }));

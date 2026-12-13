@@ -12,6 +12,7 @@ import { PdfCompiler } from './pdf-compiler';
 import { EpubCompiler } from './epub-compiler';
 import { consoleLogger, ILogger, SpecialFiles } from './types';
 import { Locale } from './locale';
+import { BitigError } from './errors';
 
 export class BookCompiler {
   public config: BookConfig;
@@ -22,7 +23,10 @@ export class BookCompiler {
 
   constructor(config: BookConfig, logger: ILogger = consoleLogger) {
     if (!(config instanceof BookConfig)) {
-      throw new Error('BookCompiler: "config" must be an instance of BookConfig.');
+      throw new BitigError(
+        'CONFIG_INVALID',
+        'BookCompiler: "config" must be an instance of BookConfig.'
+      );
     }
     this.config = config;
     this.sections = [];
@@ -43,7 +47,11 @@ export class BookCompiler {
    */
   public scanAndLoad(): void {
     if (!fs.existsSync(this.config.assetsDir)) {
-      throw new Error(`Assets directory not found: ${this.config.assetsDir}`);
+      throw new BitigError(
+        'ASSETS_NOT_FOUND',
+        `Assets directory not found: ${this.config.assetsDir}`,
+        { assetsDir: this.config.assetsDir }
+      );
     }
 
     this.sections = [];
@@ -253,7 +261,10 @@ ${metaTags}  ${styleBlock}
 
     // 6. Prepend AI metadata/YAML frontmatter to compiled markdown
     if (!this.metadataGenerator) {
-      throw new Error('BookCompiler: scanAndLoad must be called before compile.');
+      throw new BitigError(
+        'NOT_INITIALIZED',
+        'BookCompiler: scanAndLoad must be called before compile.'
+      );
     }
     const mdWithMetadata = this.metadataGenerator.injectYAMLFrontmatter(markdownContent);
 
@@ -279,7 +290,10 @@ ${metaTags}  ${styleBlock}
 
     // 2. Write structured JSON metadata
     if (!this.metadataGenerator) {
-      throw new Error('BookCompiler: scanAndLoad must be called before writeOutputs.');
+      throw new BitigError(
+        'NOT_INITIALIZED',
+        'BookCompiler: scanAndLoad must be called before writeOutputs.'
+      );
     }
     const metaOutputPath = path.join(this.config.distDir, 'book-metadata.json');
     const jsonMetadata = this.metadataGenerator.generateJSONMetadata();

@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { BookMemoryData, consoleLogger, ILogger, MemoryContent } from './types';
 import { Locale } from './locale';
+import { BitigError } from './errors';
 
 const emptyMemory = (): MemoryContent => ({
   feedback: [],
@@ -219,8 +220,10 @@ export class MemoryManager {
       return { type: 'section', key: cleaned };
     }
 
-    throw new Error(
-      `Invalid memory scope: "${scope}". Supported: 'global', 'sectionNum', 'section:sectionNum', 'sectionNum.chapterNum', 'chapter:sectionNum.chapterNum'`
+    throw new BitigError(
+      'INVALID_MEMORY_SCOPE',
+      `Invalid memory scope: "${scope}". Supported: 'global', 'sectionNum', 'section:sectionNum', 'sectionNum.chapterNum', 'chapter:sectionNum.chapterNum'`,
+      { scope }
     );
   }
 

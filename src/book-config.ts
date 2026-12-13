@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { BookConfigData, CitationRule, CitationCompiledRule, SectionTitles } from './types';
+import { BitigError } from './errors';
 
 export class BookConfig {
   public title: string;
@@ -76,7 +77,9 @@ export class BookConfig {
    */
   public static loadFromFile(configPath: string): BookConfig {
     if (!fs.existsSync(configPath)) {
-      throw new Error(`Configuration file not found at: ${configPath}`);
+      throw new BitigError('CONFIG_NOT_FOUND', `Configuration file not found at: ${configPath}`, {
+        configPath
+      });
     }
 
     try {
@@ -100,7 +103,11 @@ export class BookConfig {
       return config;
     } catch (error) {
       const err = error as Error;
-      throw new Error(`Failed to load config from ${configPath}: ${err.message}`);
+      throw new BitigError(
+        'CONFIG_INVALID',
+        `Failed to load config from ${configPath}: ${err.message}`,
+        { configPath }
+      );
     }
   }
 
@@ -110,37 +117,44 @@ export class BookConfig {
    */
   public validate(): boolean {
     if (!this.title || typeof this.title !== 'string') {
-      throw new Error('Config Error: "title" is required and must be a string.');
+      throw new BitigError(
+        'CONFIG_INVALID',
+        'Config Error: "title" is required and must be a string.'
+      );
     }
     if (!this.assetsDir || typeof this.assetsDir !== 'string') {
-      throw new Error('Config Error: "assetsDir" is required.');
+      throw new BitigError('CONFIG_INVALID', 'Config Error: "assetsDir" is required.');
     }
     if (!this.distDir || typeof this.distDir !== 'string') {
-      throw new Error('Config Error: "distDir" is required.');
+      throw new BitigError('CONFIG_INVALID', 'Config Error: "distDir" is required.');
     }
     if (!this.outputFilename || typeof this.outputFilename !== 'string') {
-      throw new Error('Config Error: "outputFilename" must be a valid string.');
+      throw new BitigError(
+        'CONFIG_INVALID',
+        'Config Error: "outputFilename" must be a valid string.'
+      );
     }
     if (this.language && typeof this.language !== 'string') {
-      throw new Error('Config Error: "language" must be a valid string.');
+      throw new BitigError('CONFIG_INVALID', 'Config Error: "language" must be a valid string.');
     }
     if (this.isbn && typeof this.isbn !== 'string') {
-      throw new Error('Config Error: "isbn" must be a valid string.');
+      throw new BitigError('CONFIG_INVALID', 'Config Error: "isbn" must be a valid string.');
     }
     if (this.publisher && typeof this.publisher !== 'string') {
-      throw new Error('Config Error: "publisher" must be a valid string.');
+      throw new BitigError('CONFIG_INVALID', 'Config Error: "publisher" must be a valid string.');
     }
     if (this.publishDate && typeof this.publishDate !== 'string') {
-      throw new Error('Config Error: "publishDate" must be a valid string.');
+      throw new BitigError('CONFIG_INVALID', 'Config Error: "publishDate" must be a valid string.');
     }
     if (this.copyright && typeof this.copyright !== 'string') {
-      throw new Error('Config Error: "copyright" must be a valid string.');
+      throw new BitigError('CONFIG_INVALID', 'Config Error: "copyright" must be a valid string.');
     }
     if (
       this.sectionHeaderStyle &&
       !['combined', 'split', 'title-only', 'hidden'].includes(this.sectionHeaderStyle)
     ) {
-      throw new Error(
+      throw new BitigError(
+        'CONFIG_INVALID',
         'Config Error: "sectionHeaderStyle" must be one of: combined, split, title-only, hidden.'
       );
     }
