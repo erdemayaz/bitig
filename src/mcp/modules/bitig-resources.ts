@@ -61,9 +61,14 @@ export class BitigResources implements IMcpModule {
   }
 
   private registerWorkspaceConfigResource(server: McpServer): void {
-    server.resource(
+    server.registerResource(
       'bitig-workspace-config',
       new ResourceTemplate('bitig://workspaces/{workspace}/config', { list: undefined }),
+      {
+        title: 'Workspace Book Config',
+        description: 'Reads book.json configuration for a specific workspace.',
+        mimeType: 'application/json'
+      },
       async (uri, { workspace }) => {
         const wsName = Array.isArray(workspace) ? workspace[0] : workspace;
         const configPath = this.workspace.resolvePath(`${wsName}/book.json`);
@@ -79,9 +84,14 @@ export class BitigResources implements IMcpModule {
   }
 
   private registerWorkspaceMemoryResource(server: McpServer): void {
-    server.resource(
+    server.registerResource(
       'bitig-workspace-memory',
       new ResourceTemplate('bitig://workspaces/{workspace}/memory', { list: undefined }),
+      {
+        title: 'Workspace AI Memory',
+        description: 'Reads memory.json for a specific workspace.',
+        mimeType: 'application/json'
+      },
       async (uri, { workspace }) => {
         const wsName = Array.isArray(workspace) ? workspace[0] : workspace;
         const memoryPath = this.workspace.resolvePath(`${wsName}/memory.json`);
