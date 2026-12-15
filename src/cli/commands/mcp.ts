@@ -27,7 +27,8 @@ export async function handleMcp(cliArgs: CliArgs): Promise<void> {
       rootDir,
       port: cliArgs.port,
       host: cliArgs.host,
-      authToken
+      authToken,
+      stateless: cliArgs.stateless
     });
 
     const shutdown = async () => {

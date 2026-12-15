@@ -306,4 +306,37 @@ describe('BitigMcpServer (Modules Integration)', () => {
     expect((promptRes.messages[0].content as any).text).toContain('1.2');
     expect((promptRes.messages[0].content as any).text).toContain('bitig-context');
   });
+
+  it('should read workspace-scoped config and memory resource templates', async () => {
+    const templatesRes = await client.listResourceTemplates();
+    const templateUris = templatesRes.resourceTemplates.map((t) => t.uriTemplate).sort();
+    expect(templateUris).toEqual([
+      'bitig://workspaces/{workspace}/config',
+      'bitig://workspaces/{workspace}/memory'
+    ]);
+
+    await client.callTool({
+      name: 'bitig-init',
+      arguments: { targetDir: 'ws-alpha', title: 'Alpha Book' }
+    });
+    await client.callTool({
+      name: 'bitig-learn',
+      arguments: {
+        configPath: 'ws-alpha/book.json',
+        scope: 'global',
+        style: 'Keep chapters concise'
+      }
+    });
+
+    const wsConfig = await client.readResource({ uri: 'bitig://workspaces/ws-alpha/config' });
+    expect((wsConfig.contents[0] as any).text).toContain('Alpha Book');
+
+    const wsMemory = await client.readResource({ uri: 'bitig://workspaces/ws-alpha/memory' });
+    expect((wsMemory.contents[0] as any).text).toContain('Keep chapters concise');
+
+    const missingWsConfig = await client.readResource({
+      uri: 'bitig://workspaces/missing-ws/config'
+    });
+    expect((missingWsConfig.contents[0] as any).text).toContain('book.json not found');
+  });
 });

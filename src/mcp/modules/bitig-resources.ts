@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { IMcpModule } from '../interfaces';
 import { WorkspaceResolver } from '../workspace-resolver';
@@ -16,6 +16,8 @@ export class BitigResources implements IMcpModule {
     this.registerDiagnosticsGuideResource(server);
     this.registerConfigResource(server);
     this.registerMemoryResource(server);
+    this.registerWorkspaceConfigResource(server);
+    this.registerWorkspaceMemoryResource(server);
     this.registerAutonomousLoopPrompt(server);
   }
 
@@ -56,6 +58,42 @@ export class BitigResources implements IMcpModule {
         contents: [{ uri: uri.href, mimeType: 'application/json', text }]
       };
     });
+  }
+
+  private registerWorkspaceConfigResource(server: McpServer): void {
+    server.resource(
+      'bitig-workspace-config',
+      new ResourceTemplate('bitig://workspaces/{workspace}/config', { list: undefined }),
+      async (uri, { workspace }) => {
+        const wsName = Array.isArray(workspace) ? workspace[0] : workspace;
+        const configPath = this.workspace.resolvePath(`${wsName}/book.json`);
+        const text = fs.existsSync(configPath)
+          ? fs.readFileSync(configPath, 'utf8')
+          : JSON.stringify({ error: `book.json not found at ${configPath}` }, null, 2);
+
+        return {
+          contents: [{ uri: uri.href, mimeType: 'application/json', text }]
+        };
+      }
+    );
+  }
+
+  private registerWorkspaceMemoryResource(server: McpServer): void {
+    server.resource(
+      'bitig-workspace-memory',
+      new ResourceTemplate('bitig://workspaces/{workspace}/memory', { list: undefined }),
+      async (uri, { workspace }) => {
+        const wsName = Array.isArray(workspace) ? workspace[0] : workspace;
+        const memoryPath = this.workspace.resolvePath(`${wsName}/memory.json`);
+        const text = fs.existsSync(memoryPath)
+          ? fs.readFileSync(memoryPath, 'utf8')
+          : JSON.stringify({ global: { feedback: [], style: [], routines: [] } }, null, 2);
+
+        return {
+          contents: [{ uri: uri.href, mimeType: 'application/json', text }]
+        };
+      }
+    );
   }
 
   private registerMemoryResource(server: McpServer): void {

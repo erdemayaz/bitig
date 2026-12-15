@@ -29,4 +29,5 @@ export interface CliArgs {
   host?: string;
   root?: string;
   token?: string;
+  stateless?: boolean;
 }

@@ -8,6 +8,7 @@ export interface HttpMcpTransportConfig {
   host: string;
   port: number;
   authToken?: string;
+  stateless?: boolean;
 }
 
 interface SessionEntry {
@@ -75,7 +76,10 @@ export class HttpMcpTransport implements IMcpTransport {
     const pathname = (req.url || '/').split('?')[0];
 
     if (pathname === '/health' && req.method === 'GET') {
-      this.sendJson(res, 200, { status: 'ok', transport: 'http' });
+      const payload = this.config.stateless
+        ? { status: 'ok', transport: 'http', stateless: true }
+        : { status: 'ok', transport: 'http' };
+      this.sendJson(res, 200, payload);
       return;
     }
 
@@ -93,6 +97,11 @@ export class HttpMcpTransport implements IMcpTransport {
     const sessionId = Array.isArray(sessionIdHeader) ? sessionIdHeader[0] : sessionIdHeader;
 
     try {
+      if (this.config.stateless) {
+        await this.handleStatelessRequest(req, res);
+        return;
+      }
+
       if (sessionId) {
         const existing = this.sessions.get(sessionId);
         if (!existing) {
@@ -130,6 +139,29 @@ export class HttpMcpTransport implements IMcpTransport {
         this.sendJson(res, 500, { error: message });
       }
     }
+  }
+
+  private async handleStatelessRequest(
+    req: http.IncomingMessage,
+    res: http.ServerResponse
+  ): Promise<void> {
+    if (req.method !== 'POST') {
+      this.sendJson(res, 405, { error: 'Method Not Allowed in stateless mode' });
+      return;
+    }
+
+    const mcpServer = this.serverFactory();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: undefined
+    });
+
+    res.on('close', () => {
+      void transport.close();
+      void mcpServer.getServer().close();
+    });
+
+    await mcpServer.getServer().connect(transport);
+    await transport.handleRequest(req, res);
   }
 
   public getActiveSessionCount(): number {

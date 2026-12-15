@@ -31,7 +31,8 @@ export class McpTransportFactory {
       return new HttpMcpTransport(() => McpTransportFactory.createServer(options.rootDir), {
         host: options.host || '127.0.0.1',
         port: options.port ?? 3001,
-        authToken: options.authToken
+        authToken: options.authToken,
+        stateless: options.stateless
       });
     }
 

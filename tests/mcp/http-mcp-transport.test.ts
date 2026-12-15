@@ -365,4 +365,67 @@ describe('McpTransportFactory & Transports', () => {
     );
     expect(sentRes.getStatus()).toBe(200);
   });
+
+  it('should handle requests without sessions in stateless mode', async () => {
+    const transport = McpTransportFactory.createTransport({
+      transport: 'http',
+      rootDir: tempRoot,
+      host: '127.0.0.1',
+      port: 3001,
+      stateless: true
+    }) as HttpMcpTransport;
+
+    // 1. /health reports stateless: true
+    const healthRes = createMockResponse();
+    await transport.handleHttpRequest(
+      { url: '/health', method: 'GET', headers: {} } as http.IncomingMessage,
+      healthRes.res
+    );
+    expect(healthRes.getStatus()).toBe(200);
+    expect(JSON.parse(healthRes.getBody())).toEqual({
+      status: 'ok',
+      transport: 'http',
+      stateless: true
+    });
+
+    // 2. Non-POST on /mcp returns 405 in stateless mode
+    const getMcpRes = createMockResponse();
+    await transport.handleHttpRequest(
+      { url: '/mcp', method: 'GET', headers: {} } as http.IncomingMessage,
+      getMcpRes.res
+    );
+    expect(getMcpRes.getStatus()).toBe(405);
+
+    // 3. POST /mcp initialize works without creating an in-memory session
+    const initRes = createMockResponse();
+    await transport.handleHttpRequest(
+      createMockRequest(
+        '/mcp',
+        'POST',
+        {
+          host: '127.0.0.1:3001',
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream'
+        },
+        {
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'initialize',
+          params: {
+            protocolVersion: '2025-03-26',
+            capabilities: {},
+            clientInfo: { name: 'stateless-client', version: '1.0.0' }
+          }
+        }
+      ),
+      initRes.res
+    );
+    expect(initRes.getStatus()).toBe(200);
+    const written =
+      (initRes.res.write as jest.Mock).mock.calls
+        .map((c) => (typeof c[0] === 'string' ? c[0] : Buffer.from(c[0]).toString('utf8')))
+        .join('') + initRes.getBody();
+    expect(written).toContain('"serverInfo"');
+    expect(transport.getActiveSessionCount()).toBe(0);
+  });
 });

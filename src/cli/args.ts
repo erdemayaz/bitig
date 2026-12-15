@@ -4,7 +4,16 @@ import { CliArgs } from './types';
 
 type StringOptionKey = Exclude<
   keyof CliArgs,
-  'command' | 'help' | 'pdf' | 'epub' | 'clear' | 'version' | 'positionals' | 'port' | 'page'
+  | 'command'
+  | 'help'
+  | 'pdf'
+  | 'epub'
+  | 'clear'
+  | 'version'
+  | 'stateless'
+  | 'positionals'
+  | 'port'
+  | 'page'
 >;
 
 const STRING_OPTIONS: Record<string, { key: StringOptionKey; error?: string }> = {
@@ -78,6 +87,8 @@ export function parseArgs(args: string[]): CliArgs {
       result.epub = false;
     } else if (arg === '--clear') {
       result.clear = true;
+    } else if (arg === '--stateless') {
+      result.stateless = true;
     } else if (STRING_OPTIONS[arg]) {
       const spec = STRING_OPTIONS[arg];
       if (i + 1 >= args.length) {
@@ -190,6 +201,7 @@ MCP Server Options:
   --host <address>               HTTP bind address when using --transport http (default: 127.0.0.1).
   --root <dir>                   Allowed workspace root directory (default: current directory).
   --token <token>                Bearer auth token for HTTP mode (or BITIG_MCP_TOKEN env).
+  --stateless                    Run HTTP MCP transport in stateless mode (no session state).
 
 Configuration Details:
   For a comprehensive reference on book.json structural and styling parameters (themes, custom fonts, page sizes, margins, colors, etc.), run:

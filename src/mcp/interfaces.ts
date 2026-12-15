@@ -8,6 +8,7 @@ export interface McpServerOptions {
   port?: number;
   host?: string;
   authToken?: string;
+  stateless?: boolean;
 }
 
 /**
