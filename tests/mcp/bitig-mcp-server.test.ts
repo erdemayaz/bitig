@@ -339,4 +339,40 @@ describe('BitigMcpServer (Modules Integration)', () => {
     });
     expect((missingWsConfig.contents[0] as any).text).toContain('book.json not found');
   });
+
+  it('should isolate multiple workspaces via configPath and block resource template traversal', async () => {
+    await client.callTool({
+      name: 'bitig-init',
+      arguments: { targetDir: 'ws-one', title: 'Book One' }
+    });
+    await client.callTool({
+      name: 'bitig-init',
+      arguments: { targetDir: 'ws-two', title: 'Book Two' }
+    });
+    await client.callTool({
+      name: 'bitig-add-chapter',
+      arguments: {
+        configPath: 'ws-two/book.json',
+        sectionNum: 1,
+        chapterNum: 2,
+        title: 'Only In Two'
+      }
+    });
+
+    const statsOne = await client.callTool({
+      name: 'bitig-stats',
+      arguments: { configPath: 'ws-one/book.json' }
+    });
+    const statsTwo = await client.callTool({
+      name: 'bitig-stats',
+      arguments: { configPath: 'ws-two/book.json' }
+    });
+
+    expect(JSON.parse((statsOne.content as any)[0].text).stats.totalChapters).toBe(1);
+    expect(JSON.parse((statsTwo.content as any)[0].text).stats.totalChapters).toBe(2);
+
+    await expect(
+      client.readResource({ uri: 'bitig://workspaces/..%2F..%2Fetc/config' })
+    ).rejects.toThrow();
+  });
 });

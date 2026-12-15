@@ -51,6 +51,7 @@ function createMockResponse() {
       if (chunk) body += chunk.toString();
     }),
     on: jest.fn().mockReturnThis(),
+    off: jest.fn().mockReturnThis(),
     once: jest.fn().mockReturnThis(),
     emit: jest.fn()
   } as unknown as http.ServerResponse;
@@ -426,6 +427,81 @@ describe('McpTransportFactory & Transports', () => {
         .map((c) => (typeof c[0] === 'string' ? c[0] : Buffer.from(c[0]).toString('utf8')))
         .join('') + initRes.getBody();
     expect(written).toContain('"serverInfo"');
+    expect(transport.getActiveSessionCount()).toBe(0);
+
+    // 4. DELETE /mcp also returns 405 in stateless mode
+    const delMcpRes = createMockResponse();
+    await transport.handleHttpRequest(
+      { url: '/mcp', method: 'DELETE', headers: {} } as http.IncomingMessage,
+      delMcpRes.res
+    );
+    expect(delMcpRes.getStatus()).toBe(405);
+
+    // 5. Subsequent tools/call works without mcp-session-id across different workspaces
+    const callInitRes = createMockResponse();
+    await transport.handleHttpRequest(
+      createMockRequest(
+        '/mcp',
+        'POST',
+        {
+          host: '127.0.0.1:3001',
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream'
+        },
+        {
+          jsonrpc: '2.0',
+          id: 2,
+          method: 'tools/call',
+          params: {
+            name: 'bitig-init',
+            arguments: { targetDir: 'stateless-book', title: 'Stateless Book' }
+          }
+        }
+      ),
+      callInitRes.res
+    );
+    expect(callInitRes.getStatus()).toBe(200);
+    expect(fs.existsSync(path.join(tempRoot, 'stateless-book', 'book.json'))).toBe(true);
+    expect(transport.getActiveSessionCount()).toBe(0);
+  });
+
+  it('should enforce Bearer auth in stateless mode when authToken is configured', async () => {
+    const transport = McpTransportFactory.createTransport({
+      transport: 'http',
+      rootDir: tempRoot,
+      host: '127.0.0.1',
+      port: 3001,
+      authToken: 'stateless-secret',
+      stateless: true
+    }) as HttpMcpTransport;
+
+    const unauthRes = createMockResponse();
+    await transport.handleHttpRequest(
+      createMockRequest('/mcp', 'POST', { 'content-type': 'application/json' }, { id: 1 }),
+      unauthRes.res
+    );
+    expect(unauthRes.getStatus()).toBe(401);
+
+    const authRes = createMockResponse();
+    await transport.handleHttpRequest(
+      createMockRequest(
+        '/mcp',
+        'POST',
+        {
+          host: '127.0.0.1:3001',
+          authorization: 'Bearer stateless-secret',
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream'
+        },
+        {
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/list'
+        }
+      ),
+      authRes.res
+    );
+    expect(authRes.getStatus()).toBe(200);
     expect(transport.getActiveSessionCount()).toBe(0);
   });
 });

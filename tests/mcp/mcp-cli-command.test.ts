@@ -1,4 +1,5 @@
 import * as path from 'path';
+import { parseArgs } from '../../src/cli/args';
 import { handleMcp } from '../../src/cli/commands/mcp';
 import { McpTransportFactory } from '../../src/mcp/mcp-transport-factory';
 import { IMcpTransport } from '../../src/mcp/interfaces';
@@ -76,5 +77,18 @@ describe('handleMcp CLI command', () => {
     await expect(handleMcp({ positionals: [] })).rejects.toThrow('process.exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('bind failed'));
+  });
+
+  it('should parse --stateless flag and pass stateless: true to createTransport', async () => {
+    const parsed = parseArgs(['mcp', '--transport', 'http', '--stateless']);
+    expect(parsed.stateless).toBe(true);
+
+    await handleMcp(parsed);
+    expect(createTransportSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        transport: 'http',
+        stateless: true
+      })
+    );
   });
 });
