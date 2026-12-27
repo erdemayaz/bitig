@@ -6,6 +6,32 @@ import { PREDEFINED_THEMES } from './styles';
 import { consoleLogger, ILogger } from './types';
 import { ThemeNotFoundError } from './errors';
 
+const PAGED_SCREEN_CSS = `@media screen {
+  html,
+  body {
+    background-color: #ecebe6 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .pagedjs_pages {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 24px 16px 48px 16px;
+    box-sizing: border-box;
+    transform-origin: top center;
+  }
+
+  .pagedjs_page {
+    background-color: #ffffff;
+    box-shadow: 0 2px 12px rgba(20, 20, 18, 0.08);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+}`;
+
 const SCREEN_PREVIEW_CSS = `@media screen {
   html {
     background-color: #ecebe6;
@@ -103,12 +129,27 @@ export class StyleManager {
   }
 
   /**
-   * Get CSS code wrapped in a <style> tag, followed by screen-only page-card
-   * layout rules so browser previews mirror print margins and page sections.
+   * Get CSS code wrapped in a <style> tag, optionally appending page-size
+   * overrides and screen preview layout rules (Paged.js or reflowable).
    * @returns string
    */
-  public getStyleBlock(): string {
-    return `<style>\n${this.getCSS()}\n</style>\n<style data-bitig-screen-preview>\n${SCREEN_PREVIEW_CSS}\n</style>`;
+  public getStyleBlock(options: { pageSize?: 'A4' | 'A5'; paged?: boolean } = {}): string {
+    const { pageSize = 'A4', paged = true } = options;
+    const blocks = [`<style>\n${this.getCSS()}\n</style>`];
+
+    if (pageSize === 'A5') {
+      blocks.push(
+        `<style data-bitig-page-size>\n@page {\n  size: A5;\n  margin: 2cm 2cm 2cm 2cm;\n}\n</style>`
+      );
+    }
+
+    if (paged) {
+      blocks.push(`<style data-bitig-paged-screen>\n${PAGED_SCREEN_CSS}\n</style>`);
+    } else {
+      blocks.push(`<style data-bitig-screen-preview>\n${SCREEN_PREVIEW_CSS}\n</style>`);
+    }
+
+    return blocks.join('\n');
   }
 
   /**

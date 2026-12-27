@@ -6,6 +6,7 @@ export interface CliArgs {
   dist?: string;
   pdf?: boolean;
   epub?: boolean;
+  pageSize?: string;
   help?: boolean;
   positionals: string[];
   title?: string;

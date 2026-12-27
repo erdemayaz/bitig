@@ -140,11 +140,22 @@ describe('StyleManager', () => {
 
   it('should include @media screen page-card layout rules in getStyleBlock without altering getCSS', () => {
     manager.usePredefinedTheme('academic');
-    const styleBlock = manager.getStyleBlock();
-    expect(styleBlock).toContain('<style data-bitig-screen-preview>');
-    expect(styleBlock).toContain('@media screen');
-    expect(styleBlock).toContain('.cover-page');
-    expect(styleBlock).toContain('.book-body');
+    const pagedBlock = manager.getStyleBlock();
+    expect(pagedBlock).toContain('<style data-bitig-paged-screen>');
+    expect(pagedBlock).toContain('.pagedjs_pages');
+    expect(pagedBlock).toContain('.pagedjs_page');
+
+    const reflowableBlock = manager.getStyleBlock({ paged: false });
+    expect(reflowableBlock).toContain('<style data-bitig-screen-preview>');
+    expect(reflowableBlock).toContain('@media screen');
+    expect(reflowableBlock).toContain('.cover-page');
+    expect(reflowableBlock).toContain('.book-body');
+
+    const a5Block = manager.getStyleBlock({ pageSize: 'A5', paged: true });
+    expect(a5Block).toContain('<style data-bitig-page-size>');
+    expect(a5Block).toContain('size: A5;');
+
     expect(manager.getCSS()).not.toContain('data-bitig-screen-preview');
+    expect(manager.getCSS()).not.toContain('data-bitig-paged-screen');
   });
 });

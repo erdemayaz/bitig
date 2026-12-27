@@ -12,6 +12,7 @@ import {
   SelectorNotFoundError
 } from './errors';
 import { loadPuppeteer } from './puppeteer-loader';
+import { waitForPagedReady } from './paged-loader';
 
 export class CaptureManager {
   private config: BookConfig;
@@ -186,6 +187,7 @@ export class CaptureManager {
         // HTML-based selector or coords capture
         const htmlContent = fs.readFileSync(htmlPath, 'utf8');
         await page.setContent(htmlContent, { waitUntil: 'load' });
+        await waitForPagedReady(page, htmlContent);
 
         let selector = '';
         let fileSuffix = '';

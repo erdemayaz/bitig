@@ -402,5 +402,23 @@ describe('BookCompiler', () => {
       expect(compiled.html).toContain('auto-render.min.js');
       expect(compiled.html).toContain('renderMathInElement(document.body');
     });
+
+    it('should embed local Paged.js polyfill, manual trigger, and readiness hook in compiled HTML', () => {
+      const a5Config = new BookConfig({
+        title: 'A5 Book',
+        assetsDir: './assets',
+        distDir: './dist',
+        pageSize: 'A5'
+      });
+      const compiler = new BookCompiler(a5Config);
+      compiler.scanAndLoad();
+      const compiled = compiler.compile();
+
+      expect(compiled.html).toContain('window.PagedConfig = { auto: false }');
+      expect(compiled.html).toContain('<script data-bitig-paged-polyfill>');
+      expect(compiled.html).toContain('window.PagedPolyfill.preview()');
+      expect(compiled.html).toContain('window.__BITIG_PAGED_READY__ = true');
+      expect(compiled.html).toContain('size: A5;');
+    });
   });
 });

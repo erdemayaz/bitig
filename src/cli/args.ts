@@ -25,6 +25,7 @@ const STRING_OPTIONS: Record<string, { key: StringOptionKey; error?: string }> =
   '--output': { key: 'output' },
   '-d': { key: 'dist' },
   '--dist': { key: 'dist' },
+  '--page-size': { key: 'pageSize' },
   '--title': { key: 'title' },
   '--target': { key: 'target' },
   '--synopsis': { key: 'synopsis' },

@@ -27,6 +27,7 @@ export interface BookConfigData {
   bibliographyFile?: string;
   pdf?: boolean;
   epub?: boolean;
+  pageSize?: 'A4' | 'A5';
   language?: string;
   citations?: CitationRule[];
   synopses?: Record<string, string>;

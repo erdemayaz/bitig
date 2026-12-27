@@ -62,4 +62,33 @@ describe('PdfCompiler', () => {
       'launch error'
     );
   });
+
+  it('should wait for __BITIG_PAGED_READY__ when HTML includes Paged.js hook', async () => {
+    const mockPdf = jest.fn().mockResolvedValue(Buffer.from('pdf data'));
+    const mockSetContent = jest.fn().mockResolvedValue(undefined);
+    const mockWaitForFunction = jest.fn().mockResolvedValue(undefined);
+    const mockNewPage = jest.fn().mockResolvedValue({
+      setContent: mockSetContent,
+      waitForFunction: mockWaitForFunction,
+      pdf: mockPdf
+    });
+    const mockClose = jest.fn().mockResolvedValue(undefined);
+
+    mockLaunch.mockResolvedValue({
+      newPage: mockNewPage,
+      close: mockClose
+    });
+
+    const compiler = new PdfCompiler();
+    await compiler.compileToPdf(
+      '<html><script>window.__BITIG_PAGED_READY__ = true;</script></html>',
+      'output.pdf'
+    );
+
+    expect(mockWaitForFunction).toHaveBeenCalledWith('window.__BITIG_PAGED_READY__ === true', {
+      timeout: 30000
+    });
+    expect(mockPdf).toHaveBeenCalled();
+    expect(mockClose).toHaveBeenCalled();
+  });
 });

@@ -13,6 +13,7 @@ import { EpubCompiler } from './epub-compiler';
 import { consoleLogger, ILogger, SpecialFiles } from './types';
 import { Locale } from './locale';
 import { AssetsNotFoundError, ConfigInvalidError, NotInitializedError } from './errors';
+import { getPagedPolyfillScript } from './paged-loader';
 
 export class BookCompiler {
   public config: BookConfig;
@@ -185,7 +186,11 @@ export class BookCompiler {
     });
 
     // 5. Build HTML wrap for browser/PDF output
-    const styleBlock = this.styleManager.getStyleBlock();
+    const styleBlock = this.styleManager.getStyleBlock({
+      pageSize: this.config.pageSize,
+      paged: true
+    });
+    const pagedPolyfillScript = getPagedPolyfillScript();
     const coverHtml = this.styleManager.generateCoverPage(this.config);
 
     let copyrightHtml = '';
@@ -227,16 +232,36 @@ export class BookCompiler {
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", function() {
-      renderMathInElement(document.body, {
-        delimiters: [
-          {left: "$$", right: "$$", display: true},
-          {left: "$", right: "$", display: false},
-          {left: "\\\\(", right: "\\\\)", display: false},
-          {left: "\\\\[", right: "\\\\]", display: true}
-        ],
-        throwOnError: false
-      });
+    window.PagedConfig = { auto: false };
+  </script>
+  <script data-bitig-paged-polyfill>${pagedPolyfillScript}</script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async function() {
+      try {
+        if (typeof renderMathInElement === "function") {
+          renderMathInElement(document.body, {
+            delimiters: [
+              {left: "$$", right: "$$", display: true},
+              {left: "$", right: "$", display: false},
+              {left: "\\\\(", right: "\\\\)", display: false},
+              {left: "\\\\[", right: "\\\\]", display: true}
+            ],
+            throwOnError: false
+          });
+        }
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+        if (window.PagedPolyfill && typeof window.PagedPolyfill.preview === "function") {
+          await window.PagedPolyfill.preview();
+        }
+      } finally {
+        window.__BITIG_PAGED_READY__ = true;
+        var pageCount = document.querySelectorAll(".pagedjs_page").length;
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "bitig:paged-ready", pageCount: pageCount }, "*");
+        }
+      }
     });
   </script>
 ${metaTags}  ${styleBlock}

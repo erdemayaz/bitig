@@ -1,5 +1,6 @@
 import * as path from 'path';
 import { PdfCompileFailedError } from './errors';
+import { waitForPagedReady } from './paged-loader';
 import { loadPuppeteer } from './puppeteer-loader';
 
 export class PdfCompiler {
@@ -27,6 +28,7 @@ export class PdfCompiler {
       await page.setContent(htmlContent, {
         waitUntil: 'load'
       });
+      await waitForPagedReady(page, htmlContent);
 
       // Render the PDF
       await page.pdf({

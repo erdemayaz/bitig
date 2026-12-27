@@ -42,6 +42,9 @@ export async function handleBuild(cliArgs: CliArgs): Promise<void> {
     if (cliArgs.dist) config.distDir = path.resolve(cliArgs.dist);
     if (cliArgs.pdf !== undefined) config.pdf = cliArgs.pdf;
     if (cliArgs.epub !== undefined) config.epub = cliArgs.epub;
+    if (cliArgs.pageSize) {
+      config.pageSize = cliArgs.pageSize.toUpperCase() === 'A5' ? 'A5' : 'A4';
+    }
 
     const compiler = new BookCompiler(config);
     const lang = config.language;
