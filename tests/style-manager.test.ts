@@ -137,4 +137,14 @@ describe('StyleManager', () => {
       expect(html).toContain('ISBN:</strong> 978-3-16-148410-0');
     });
   });
+
+  it('should include @media screen page-card layout rules in getStyleBlock without altering getCSS', () => {
+    manager.usePredefinedTheme('academic');
+    const styleBlock = manager.getStyleBlock();
+    expect(styleBlock).toContain('<style data-bitig-screen-preview>');
+    expect(styleBlock).toContain('@media screen');
+    expect(styleBlock).toContain('.cover-page');
+    expect(styleBlock).toContain('.book-body');
+    expect(manager.getCSS()).not.toContain('data-bitig-screen-preview');
+  });
 });

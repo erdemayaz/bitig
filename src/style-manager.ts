@@ -6,6 +6,46 @@ import { PREDEFINED_THEMES } from './styles';
 import { consoleLogger, ILogger } from './types';
 import { ThemeNotFoundError } from './errors';
 
+const SCREEN_PREVIEW_CSS = `@media screen {
+  html {
+    background-color: #ecebe6;
+  }
+
+  body {
+    background-color: transparent !important;
+    margin: 0 auto !important;
+    padding: 24px 16px 48px 16px !important;
+    max-width: 210mm;
+    box-sizing: border-box;
+  }
+
+  .cover-page,
+  .copyright-page,
+  .toc-page,
+  .book-body {
+    background-color: #ffffff;
+    box-shadow: 0 2px 12px rgba(20, 20, 18, 0.08);
+    border-radius: 2px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 0 auto 24px auto !important;
+    padding: clamp(24px, 8%, 3cm);
+    min-height: 297mm;
+  }
+
+  .cover-page {
+    height: auto;
+    padding: clamp(24px, 8%, 2cm) !important;
+  }
+
+  .page-break {
+    height: 0;
+    margin: 2.5rem 0;
+    border-top: 1px dashed rgba(0, 0, 0, 0.14);
+  }
+}`;
+
 export class StyleManager {
   public themeName: string;
   public customCSS: string;
@@ -63,11 +103,12 @@ export class StyleManager {
   }
 
   /**
-   * Get CSS code wrapped in a <style> tag.
+   * Get CSS code wrapped in a <style> tag, followed by screen-only page-card
+   * layout rules so browser previews mirror print margins and page sections.
    * @returns string
    */
   public getStyleBlock(): string {
-    return `<style>\n${this.getCSS()}\n</style>`;
+    return `<style>\n${this.getCSS()}\n</style>\n<style data-bitig-screen-preview>\n${SCREEN_PREVIEW_CSS}\n</style>`;
   }
 
   /**
