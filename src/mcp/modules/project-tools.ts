@@ -70,9 +70,10 @@ export class ProjectTools implements IMcpModule {
         distDir: z.string().optional(),
         pdf: z.boolean().optional(),
         epub: z.boolean().optional(),
+        paged: z.boolean().optional(),
         pageSize: z.enum(['A4', 'A5']).optional()
       },
-      ({ configPath, theme, outputFilename, distDir, pdf, epub, pageSize }) =>
+      ({ configPath, theme, outputFilename, distDir, pdf, epub, paged, pageSize }) =>
         withToolErrorHandling(async () => {
           const { config } = this.workspace.loadConfig(configPath);
 
@@ -81,6 +82,7 @@ export class ProjectTools implements IMcpModule {
           if (distDir) config.distDir = this.workspace.resolvePath(distDir);
           if (pdf !== undefined) config.pdf = pdf;
           if (epub !== undefined) config.epub = epub;
+          if (paged !== undefined) config.paged = paged;
           if (pageSize) config.pageSize = pageSize;
 
           const compiler = new BookCompiler(config, noopLogger);

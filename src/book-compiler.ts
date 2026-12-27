@@ -186,11 +186,14 @@ export class BookCompiler {
     });
 
     // 5. Build HTML wrap for browser/PDF output
+    const isPaged = this.config.paged !== false;
     const styleBlock = this.styleManager.getStyleBlock({
       pageSize: this.config.pageSize,
-      paged: true
+      paged: isPaged
     });
-    const pagedPolyfillScript = getPagedPolyfillScript();
+    const pagedHeadScripts = isPaged
+      ? `  <script>\n    window.PagedConfig = { auto: false };\n  </script>\n  <script data-bitig-paged-polyfill>${getPagedPolyfillScript()}</script>\n`
+      : '';
     const coverHtml = this.styleManager.generateCoverPage(this.config);
 
     let copyrightHtml = '';
@@ -231,11 +234,7 @@ export class BookCompiler {
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
-  <script>
-    window.PagedConfig = { auto: false };
-  </script>
-  <script data-bitig-paged-polyfill>${pagedPolyfillScript}</script>
-  <script>
+${pagedHeadScripts}  <script>
     document.addEventListener("DOMContentLoaded", async function() {
       try {
         if (typeof renderMathInElement === "function") {
@@ -249,15 +248,42 @@ export class BookCompiler {
             throwOnError: false
           });
         }
-        if (document.fonts && document.fonts.ready) {
-          await document.fonts.ready;
-        }
-        if (window.PagedPolyfill && typeof window.PagedPolyfill.preview === "function") {
-          await window.PagedPolyfill.preview();
+        if (${isPaged}) {
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+          if (window.PagedPolyfill && typeof window.PagedPolyfill.preview === "function") {
+            await window.PagedPolyfill.preview();
+          }
+          var fitPagedPages = function() {
+            var container = document.querySelector(".pagedjs_pages");
+            var firstPage = document.querySelector(".pagedjs_page");
+            if (!container || !firstPage) return;
+            container.style.transform = "";
+            container.style.marginBottom = "";
+            var pageWidth = firstPage.getBoundingClientRect().width;
+            var available = window.innerWidth - 32;
+            if (pageWidth > 0 && available > 120 && available < pageWidth) {
+              var scale = available / pageWidth;
+              var naturalHeight = container.scrollHeight;
+              container.style.transform = "scale(" + scale.toFixed(4) + ")";
+              container.style.marginBottom = "-" + Math.round(naturalHeight * (1 - scale)) + "px";
+            }
+          };
+          fitPagedPages();
+          window.addEventListener("resize", fitPagedPages);
+          window.addEventListener("message", function(event) {
+            if (!event.data || event.data.type !== "bitig:scroll-to-page") return;
+            var pageNum = Number(event.data.page);
+            var pages = document.querySelectorAll(".pagedjs_page");
+            if (pageNum >= 1 && pageNum <= pages.length) {
+              pages[pageNum - 1].scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          });
         }
       } finally {
         window.__BITIG_PAGED_READY__ = true;
-        var pageCount = document.querySelectorAll(".pagedjs_page").length;
+        var pageCount = ${isPaged} ? document.querySelectorAll(".pagedjs_page").length : 0;
         if (window.parent && window.parent !== window) {
           window.parent.postMessage({ type: "bitig:paged-ready", pageCount: pageCount }, "*");
         }

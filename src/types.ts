@@ -27,6 +27,7 @@ export interface BookConfigData {
   bibliographyFile?: string;
   pdf?: boolean;
   epub?: boolean;
+  paged?: boolean;
   pageSize?: 'A4' | 'A5';
   language?: string;
   citations?: CitationRule[];

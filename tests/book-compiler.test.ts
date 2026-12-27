@@ -420,5 +420,20 @@ describe('BookCompiler', () => {
       expect(compiled.html).toContain('window.__BITIG_PAGED_READY__ = true');
       expect(compiled.html).toContain('size: A5;');
     });
+
+    it('should omit Paged.js polyfill when paged is false (reflowable web/epub mode)', () => {
+      const reflowConfig = new BookConfig({
+        title: 'Reflowable Book',
+        assetsDir: './assets',
+        distDir: './dist',
+        paged: false
+      });
+      const compiler = new BookCompiler(reflowConfig);
+      compiler.scanAndLoad();
+      const compiled = compiler.compile();
+
+      expect(compiled.html).not.toContain('<script data-bitig-paged-polyfill>');
+      expect(compiled.html).toContain('<style data-bitig-screen-preview>');
+    });
   });
 });

@@ -16,6 +16,7 @@ export class BookConfig {
   public customThemePath: string;
   public pdf: boolean;
   public epub: boolean;
+  public paged: boolean;
   public pageSize: 'A4' | 'A5';
   public language: string;
   public citations: CitationRule[];
@@ -39,6 +40,7 @@ export class BookConfig {
     this.customThemePath = configData.customThemePath || '';
     this.pdf = configData.pdf !== false; // defaults to true
     this.epub = configData.epub ?? false; // defaults to false (opt-in)
+    this.paged = configData.paged !== false; // defaults to true
     this.pageSize =
       typeof configData.pageSize === 'string' && configData.pageSize.toUpperCase() === 'A5'
         ? 'A5'
@@ -64,6 +66,7 @@ export class BookConfig {
       customThemePath: this.customThemePath,
       pdf: this.pdf,
       epub: this.epub,
+      paged: this.paged,
       pageSize: this.pageSize,
       language: this.language,
       citations: this.citations,
