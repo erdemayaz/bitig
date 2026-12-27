@@ -9,7 +9,7 @@ import { ThemeNotFoundError } from './errors';
 export const PAGED_SCREEN_CSS = `@media screen {
   html,
   body {
-    background-color: #ecebe6 !important;
+    background-color: transparent !important;
     margin: 0 !important;
     padding: 0 !important;
   }
@@ -19,7 +19,7 @@ export const PAGED_SCREEN_CSS = `@media screen {
     flex-direction: column;
     align-items: center;
     gap: 24px;
-    padding: 24px 16px 48px 16px;
+    padding: 8px 16px 40px 16px;
     box-sizing: border-box;
     transform-origin: top center;
   }
@@ -34,13 +34,13 @@ export const PAGED_SCREEN_CSS = `@media screen {
 
 const SCREEN_PREVIEW_CSS = `@media screen {
   html {
-    background-color: #ecebe6;
+    background-color: transparent;
   }
 
   body {
     background-color: transparent !important;
     margin: 0 auto !important;
-    padding: 24px 16px 48px 16px !important;
+    padding: 8px 16px 40px 16px !important;
     max-width: 210mm;
     box-sizing: border-box;
   }
