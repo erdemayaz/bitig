@@ -6,7 +6,7 @@ import { PREDEFINED_THEMES } from './styles';
 import { consoleLogger, ILogger } from './types';
 import { ThemeNotFoundError } from './errors';
 
-const PAGED_SCREEN_CSS = `@media screen {
+export const PAGED_SCREEN_CSS = `@media screen {
   html,
   body {
     background-color: #ecebe6 !important;

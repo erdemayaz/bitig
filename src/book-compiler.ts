@@ -6,7 +6,7 @@ import { Chapter } from './chapter';
 import { Section } from './section';
 import { TextProcessor } from './text-processor';
 import { TOCGenerator } from './toc-generator';
-import { StyleManager } from './style-manager';
+import { StyleManager, PAGED_SCREEN_CSS } from './style-manager';
 import { AgentMetadataGenerator } from './agent-metadata-generator';
 import { PdfCompiler } from './pdf-compiler';
 import { EpubCompiler } from './epub-compiler';
@@ -254,6 +254,13 @@ ${pagedHeadScripts}  <script>
           }
           if (window.PagedPolyfill && typeof window.PagedPolyfill.preview === "function") {
             await window.PagedPolyfill.preview();
+          }
+          // Paged.js strips @media screen rules during CSS polishing; re-inject screen layout after preview().
+          if (!document.querySelector('style[data-bitig-paged-screen-runtime]')) {
+            var screenStyle = document.createElement("style");
+            screenStyle.setAttribute("data-bitig-paged-screen-runtime", "true");
+            screenStyle.textContent = ${JSON.stringify(PAGED_SCREEN_CSS)};
+            document.head.appendChild(screenStyle);
           }
           var fitPagedPages = function() {
             var container = document.querySelector(".pagedjs_pages");
