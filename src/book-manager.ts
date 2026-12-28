@@ -6,8 +6,10 @@ import { Locale } from './locale';
 import {
   ChapterAlreadyExistsError,
   ChapterNotFoundError,
-  ConfigAlreadyExistsError
+  ConfigAlreadyExistsError,
+  ConfigInvalidError
 } from './errors';
+import { LayoutProfileRegistry } from './layout';
 
 export interface InitProjectOptions {
   title?: string;
@@ -17,6 +19,7 @@ export interface InitProjectOptions {
   language?: string;
   theme?: string;
   pdf?: boolean;
+  layout?: string;
 }
 
 export class BookManager {
@@ -44,6 +47,19 @@ export class BookManager {
       throw new ConfigAlreadyExistsError(configPath);
     }
 
+    if (options.layout !== undefined) {
+      const registry = new LayoutProfileRegistry();
+      if (!registry.has(options.layout)) {
+        const available = registry
+          .list()
+          .map((p) => p.id)
+          .join(', ');
+        throw new ConfigInvalidError(
+          `Config Error: Unknown layout profile "${options.layout}". Available layouts: ${available}.`
+        );
+      }
+    }
+
     fs.mkdirSync(projectDir, { recursive: true });
 
     const templateConfig: BookConfigData = {
@@ -51,7 +67,8 @@ export class BookManager {
       ...(options.subtitle ? { subtitle: options.subtitle } : {}),
       author: options.author ?? 'Author Name',
       ...(options.description ? { description: options.description } : {}),
-      theme: options.theme ?? 'serif',
+      ...(options.layout ? { layout: options.layout } : {}),
+      ...(options.theme ? { theme: options.theme } : !options.layout ? { theme: 'serif' } : {}),
       assetsDir: './assets',
       distDir: './dist',
       outputFilename: 'book.md',
@@ -69,6 +86,14 @@ export class BookManager {
     fs.mkdirSync(section1Dir, { recursive: true });
 
     fs.writeFileSync(path.join(section1Dir, '1.1.md'), `# Chapter 1\n`, 'utf8');
+
+    if (options.layout === 'academic-article' || options.layout === 'thesis') {
+      fs.writeFileSync(
+        path.join(assetsDir, 'abstract.md'),
+        `# Abstract\n\nWrite your summary here.\n`,
+        'utf8'
+      );
+    }
 
     return { configPath, assetsDir };
   }

@@ -215,7 +215,7 @@ describe('Bitig CLI Integration Tests', () => {
     expect(exitCode).toBe(1);
   });
 
-  it('should start bitig mcp over stdio subprocess and list all 16 tools cleanly', async () => {
+  it('should start bitig mcp over stdio subprocess and list all 17 tools cleanly', async () => {
     execSync(`node ${cliPath} init`, { cwd: tempDir });
 
     const transport = new StdioClientTransport({
@@ -228,7 +228,7 @@ describe('Bitig CLI Integration Tests', () => {
     try {
       await client.connect(transport);
       const toolsRes = await client.listTools();
-      expect(toolsRes.tools.length).toBe(16);
+      expect(toolsRes.tools.length).toBe(17);
       expect(toolsRes.tools.map((t) => t.name)).toContain('bitig-build');
 
       const statsRes = await client.callTool({ name: 'bitig-stats', arguments: {} });

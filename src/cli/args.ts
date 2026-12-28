@@ -21,6 +21,8 @@ const STRING_OPTIONS: Record<string, { key: StringOptionKey; error?: string }> =
   '--config': { key: 'config' },
   '-t': { key: 'theme' },
   '--theme': { key: 'theme' },
+  '-l': { key: 'layout' },
+  '--layout': { key: 'layout' },
   '-o': { key: 'output' },
   '--output': { key: 'output' },
   '-d': { key: 'dist' },
@@ -130,6 +132,7 @@ Usage:
 Commands:
   init                           Initializes a template book project in the current directory.
   build                          Compiles the book according to the configuration.
+  layouts                        Lists available built-in layout profiles and their components.
   dev / serve                    Starts a local preview server with hot-reloading on port 3000.
   update:metadata <sec>.<chap>   Programmatically updates chapter synopsis and/or H1 title.
   capture / screenshot           Generates PNG screenshots of PDF pages or HTML regions.
@@ -158,6 +161,7 @@ Global Options:
 
 Build Options:
   -t, --theme <theme>            Override the visual theme (serif, sans-serif, academic).
+  -l, --layout <profile>         Set or override the layout profile (standard-book, novel, academic-article, thesis, minimal).
   -o, --output <name>            Override the compiled markdown output filename.
   -d, --dist <dir>               Override the output distribution directory.
   --pdf                          Enable PDF compilation (default).

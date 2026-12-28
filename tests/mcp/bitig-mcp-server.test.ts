@@ -44,7 +44,7 @@ describe('BitigMcpServer (Modules Integration)', () => {
     fs.rmSync(tempRoot, { recursive: true, force: true });
   });
 
-  it('should register all 16 kebab-case tools, 4 resources, and 1 prompt', async () => {
+  it('should register all 17 kebab-case tools, 4 resources, and 1 prompt', async () => {
     const toolsRes = await client.listTools();
     const toolNames = toolsRes.tools.map((t) => t.name).sort();
 
@@ -60,6 +60,7 @@ describe('BitigMcpServer (Modules Integration)', () => {
       'bitig-context',
       'bitig-delete-chapter',
       'bitig-init',
+      'bitig-layouts',
       'bitig-learn',
       'bitig-move-chapter',
       'bitig-search',

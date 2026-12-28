@@ -2,6 +2,7 @@ import * as path from 'path';
 import { BookConfig } from '../../book-config';
 import { BookCompiler } from '../../book-compiler';
 import { BookManager } from '../../book-manager';
+import { LayoutProfileRegistry } from '../../layout';
 import { ConfigAlreadyExistsError } from '../../errors';
 import { CliLocale } from '../cli-locale';
 import { DevServer } from '../../dev-server';
@@ -12,9 +13,9 @@ import { getCliLang, getConfigPath, loadConfig } from '../helpers';
 /**
  * Initializes a template project directory in English by default.
  */
-export function handleInit(): void {
+export function handleInit(cliArgs: CliArgs = { positionals: [] }): void {
   try {
-    BookManager.initProject(process.cwd());
+    BookManager.initProject(process.cwd(), cliArgs.layout ? { layout: cliArgs.layout } : undefined);
     console.log(CliLocale.get('initSuccessJson', 'en'));
     console.log(CliLocale.get('initSuccessChapters', 'en'));
     console.log(CliLocale.get('initSuccessRun', 'en'));
@@ -30,6 +31,20 @@ export function handleInit(): void {
 }
 
 /**
+ * Lists built-in layout profiles and their component pipelines.
+ */
+export function handleLayouts(): void {
+  const registry = new LayoutProfileRegistry();
+  console.log('\nAvailable Layout Profiles:\n');
+  for (const profile of registry.list()) {
+    const components = profile.components.map((c) => c.type).join(' -> ');
+    console.log(
+      `  ${profile.id} (${profile.geometry.size}, theme: ${profile.defaultTheme})\n    ${profile.description}\n    Components: ${components}\n`
+    );
+  }
+}
+
+/**
  * Loads configuration, applies CLI overrides, and runs the compiler.
  */
 export async function handleBuild(cliArgs: CliArgs): Promise<void> {
@@ -37,13 +52,22 @@ export async function handleBuild(cliArgs: CliArgs): Promise<void> {
   try {
     config = loadConfig(cliArgs.config);
 
-    if (cliArgs.theme) config.theme = cliArgs.theme;
+    if (cliArgs.theme) {
+      config.theme = cliArgs.theme;
+      config.explicitTheme = cliArgs.theme;
+    }
+    if (cliArgs.layout) {
+      config.layout = cliArgs.layout;
+      config.validate();
+    }
     if (cliArgs.output) config.outputFilename = cliArgs.output;
     if (cliArgs.dist) config.distDir = path.resolve(cliArgs.dist);
     if (cliArgs.pdf !== undefined) config.pdf = cliArgs.pdf;
     if (cliArgs.epub !== undefined) config.epub = cliArgs.epub;
     if (cliArgs.pageSize) {
-      config.pageSize = cliArgs.pageSize.toUpperCase() === 'A5' ? 'A5' : 'A4';
+      const size = cliArgs.pageSize.toUpperCase() === 'A5' ? 'A5' : 'A4';
+      config.pageSize = size;
+      config.explicitPageSize = size;
     }
 
     const compiler = new BookCompiler(config);

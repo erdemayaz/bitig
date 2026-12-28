@@ -2,6 +2,7 @@ export interface CliArgs {
   command?: string;
   config?: string;
   theme?: string;
+  layout?: string;
   output?: string;
   dist?: string;
   pdf?: boolean;

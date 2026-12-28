@@ -155,7 +155,7 @@ describe('Bitig MCP End-to-End Integration Tests', () => {
       // 3. Authorized Streamable HTTP MCP session
       await client.connect(transport);
       const toolsRes = await client.listTools();
-      expect(toolsRes.tools.length).toBe(16);
+      expect(toolsRes.tools.length).toBe(17);
 
       const initRes = await client.callTool({
         name: 'bitig-init',

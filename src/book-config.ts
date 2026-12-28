@@ -29,8 +29,8 @@ export class BookConfig {
   public layout?: string;
   public page?: PageGeometryOverride;
   public components?: ComponentSlotConfig[];
-  public readonly explicitTheme?: string;
-  public readonly explicitPageSize?: 'A4' | 'A5';
+  public explicitTheme?: string;
+  public explicitPageSize?: 'A4' | 'A5';
   public rawConfig: BookConfigData;
 
   constructor(configData: Partial<BookConfigData> = {}) {

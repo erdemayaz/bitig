@@ -2,7 +2,13 @@
 
 import { CliArgs } from './cli/types';
 import { parseArgs, showHelp, showVersion } from './cli/args';
-import { handleInit, handleBuild, handleDev, handleCapture } from './cli/commands/project';
+import {
+  handleInit,
+  handleBuild,
+  handleDev,
+  handleCapture,
+  handleLayouts
+} from './cli/commands/project';
 import {
   handleAddSection,
   handleAddChapter,
@@ -59,8 +65,9 @@ if (
 type CommandHandler = (cliArgs: CliArgs) => void | Promise<void>;
 
 const COMMANDS: Record<string, CommandHandler> = {
-  init: () => handleInit(),
+  init: (cliArgs) => handleInit(cliArgs),
   build: handleBuild,
+  layouts: () => handleLayouts(),
   'add:section': handleAddSection,
   'add:chapter': handleAddChapter,
   'move:chapter': handleMoveChapter,
