@@ -59,10 +59,13 @@ describe('LayoutProfileRegistry, BookComponentFactory & LayoutResolver (Phase 3)
     const cover = factory.create({ type: 'cover', options: { uppercaseTitle: false } });
     expect(cover?.type).toBe('cover');
 
-    expect(() => factory.create({ type: 'dedication' })).toThrow(ConfigInvalidError);
+    expect(() => factory.create({ type: 'dedication' })).not.toThrow();
 
-    factory.register('dedication', (opts) => new CustomDedicationComponent(opts));
-    const dedication = factory.create({ type: 'dedication', options: { text: 'For Ada' } });
+    const emptyFactory = new BookComponentFactory(false);
+    expect(() => emptyFactory.create({ type: 'dedication' })).toThrow(ConfigInvalidError);
+
+    emptyFactory.register('dedication', (opts) => new CustomDedicationComponent(opts));
+    const dedication = emptyFactory.create({ type: 'dedication', options: { text: 'For Ada' } });
     const ctx: ComponentRenderContext = {
       config: new BookConfig({ title: 'Test' }),
       sections: [],

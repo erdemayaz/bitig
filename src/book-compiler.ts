@@ -85,11 +85,25 @@ export class BookCompiler {
       // Ignore reading directory errors
     }
 
+    const standaloneDocMap: Record<string, string> = {
+      'abstract.md': 'abstract',
+      'preface.md': 'preface',
+      'dedication.md': 'dedication',
+      'appendix.md': 'appendix'
+    };
+
     mdFiles.forEach((filePath) => {
       const filename = path.basename(filePath);
+      const lowerFilename = filename.toLowerCase();
 
       // Ignore SUMMARY.md and any configuration files
-      if (filename.toLowerCase().includes('summary') || filename.toLowerCase() === 'book.json') {
+      if (lowerFilename.includes('summary') || lowerFilename === 'book.json') {
+        return;
+      }
+
+      const standaloneKey = standaloneDocMap[lowerFilename];
+      if (standaloneKey && path.dirname(filePath) === path.resolve(this.config.assetsDir)) {
+        this.specialDocs.set(standaloneKey, fs.readFileSync(filePath, 'utf8'));
         return;
       }
 

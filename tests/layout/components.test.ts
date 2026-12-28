@@ -1,11 +1,15 @@
 import {
+  AbstractComponent,
+  AppendixComponent,
   BibliographyComponent,
   BookConfig,
   Chapter,
   ContentComponent,
   CopyrightComponent,
   CoverComponent,
+  DedicationComponent,
   EpilogueComponent,
+  PrefaceComponent,
   Section,
   StyleManager,
   TocComponent,
@@ -176,5 +180,70 @@ describe('Concrete BookComponents (Phase 2)', () => {
     expect(bibliography.renderMarkdown(ctx)).toContain('[1] Source A');
     expect(bibliography.renderMarkdown(ctx)).not.toContain('<sup>[1]</sup>');
     expect(bibliography.renderHTML(ctx)).toContain('class="bibliography-page"');
+  });
+
+  test('CoverComponent supports academic-header, thesis-formal, and minimal variants', () => {
+    const config = new BookConfig({
+      title: 'Relativity',
+      subtitle: 'Special & General',
+      author: 'A. Einstein',
+      publishDate: '2026'
+    });
+    const ctx = createContext(config);
+
+    const academic = new CoverComponent({
+      variant: 'academic-header',
+      alignment: 'left',
+      institution: 'ETH Zurich'
+    });
+    expect(academic.hasPageBreakAfter()).toBe(false);
+    expect(academic.renderHTML(ctx)).toContain('class="academic-header cover-align-left"');
+    expect(academic.renderHTML(ctx)).toContain('ETH Zurich');
+    expect(academic.getScopedCSS(ctx)).toContain('.academic-header');
+
+    const thesis = new CoverComponent({
+      variant: 'thesis-formal',
+      institution: 'ITU',
+      advisor: 'Prof. Dr. X'
+    });
+    expect(thesis.hasPageBreakAfter()).toBe(true);
+    expect(thesis.renderHTML(ctx)).toContain('class="cover-page thesis-cover"');
+    expect(thesis.renderHTML(ctx)).toContain('Prof. Dr. X');
+
+    const minimal = new CoverComponent({ variant: 'minimal', alignment: 'left' });
+    expect(minimal.renderHTML(ctx)).toContain('cover-minimal');
+  });
+
+  test('AbstractComponent, PrefaceComponent, AppendixComponent, and DedicationComponent render cleanly', () => {
+    const config = new BookConfig({ title: 'Thesis' });
+    const specialDocs = new Map<string, string>([
+      ['abstract', '# Abstract\nSummary text.'],
+      ['preface', '# Preface\nForeword text.'],
+      ['appendix', '# Appendix A\nData table.'],
+      ['dedication', 'To my family.']
+    ]);
+    const ctx = createContext(config, [], specialDocs);
+
+    const abstractComp = new AbstractComponent({ keywords: ['quantum', 'logic'] });
+    expect(abstractComp.canRender(ctx)).toBe(true);
+    expect(abstractComp.renderHTML(ctx)).toContain('class="abstract-page"');
+    expect(abstractComp.renderHTML(ctx)).toContain('quantum, logic');
+    expect(abstractComp.hasPageBreakAfter()).toBe(false);
+
+    const preface = new PrefaceComponent();
+    expect(preface.canRender(ctx)).toBe(true);
+    expect(preface.renderHTML(ctx)).toContain('class="preface-page"');
+
+    const appendix = new AppendixComponent();
+    expect(appendix.canRender(ctx)).toBe(true);
+    expect(appendix.renderHTML(ctx)).toContain('class="appendix-page"');
+
+    const dedicationFromDoc = new DedicationComponent({ alignment: 'center' });
+    expect(dedicationFromDoc.canRender(ctx)).toBe(true);
+    expect(dedicationFromDoc.renderHTML(ctx)).toContain('dedication-center');
+
+    const dedicationInline = new DedicationComponent({ text: 'For Ada' });
+    expect(dedicationInline.canRender(createContext(config))).toBe(true);
+    expect(dedicationInline.renderHTML(createContext(config))).toContain('For Ada');
   });
 });

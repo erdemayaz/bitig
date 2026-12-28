@@ -35,6 +35,7 @@ export const BUILTIN_LAYOUT_PROFILES: readonly LayoutProfile[] = [
     components: [
       { type: 'cover' },
       { type: 'copyright' },
+      { type: 'dedication' },
       { type: 'toc' },
       {
         type: 'content',
@@ -59,7 +60,8 @@ export const BUILTIN_LAYOUT_PROFILES: readonly LayoutProfile[] = [
       pageNumbering: 'decimal'
     },
     components: [
-      { type: 'cover', options: { uppercaseTitle: false } },
+      { type: 'cover', options: { variant: 'academic-header' } },
+      { type: 'abstract' },
       { type: 'content', options: { chapterBreak: 'none', excludeSpecialSections: true } },
       { type: 'bibliography' }
     ]
@@ -76,10 +78,14 @@ export const BUILTIN_LAYOUT_PROFILES: readonly LayoutProfile[] = [
       pageNumbering: 'decimal'
     },
     components: [
-      { type: 'cover' },
+      { type: 'cover', options: { variant: 'thesis-formal' } },
       { type: 'copyright' },
+      { type: 'dedication' },
+      { type: 'abstract' },
+      { type: 'preface' },
       { type: 'toc' },
       { type: 'content', options: { chapterBreak: 'section-only', excludeSpecialSections: true } },
+      { type: 'appendix' },
       { type: 'bibliography' },
       { type: 'epilogue' }
     ]

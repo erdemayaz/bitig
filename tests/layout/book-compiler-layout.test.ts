@@ -50,7 +50,8 @@ describe('BookCompiler Layout Pipeline Integration (Phase 4)', () => {
     expect(html).toContain('margin: 1.8cm 1.8cm 1.8cm 1.8cm');
     expect(html).toContain('data-bitig-columns');
     expect(html).toContain('column-count: 2');
-    expect(html).toContain('class="cover-page"');
+    expect(html).toContain('class="academic-header cover-align-center"');
+    expect(html).toContain('data-bitig-component-styles');
     expect(html).not.toContain('class="toc-page"');
     expect(html).toContain('class="bibliography-page"');
     expect(html).not.toContain('class="epilogue-page"');
@@ -85,5 +86,25 @@ describe('BookCompiler Layout Pipeline Integration (Phase 4)', () => {
     const bodyIndex = html.indexOf('class="book-body"');
     expect(bibIndex).toBeGreaterThan(-1);
     expect(bodyIndex).toBeGreaterThan(bibIndex);
+  });
+
+  test('thesis layout renders formal cover, abstract, preface, dedication, and appendix', () => {
+    const config = new BookConfig({
+      title: 'Doctoral Thesis',
+      layout: 'thesis'
+    });
+    const compiler = buildCompiler(config);
+    compiler.specialDocs.set('abstract', '# Abstract\nThesis summary.');
+    compiler.specialDocs.set('preface', '# Preface\nAcknowledgements.');
+    compiler.specialDocs.set('dedication', 'To science.');
+    compiler.specialDocs.set('appendix', '# Appendix\nRaw data.');
+
+    const { html } = compiler.compile();
+    expect(html).toContain('thesis-cover');
+    expect(html).toContain('class="dedication-page');
+    expect(html).toContain('class="abstract-page"');
+    expect(html).toContain('class="preface-page"');
+    expect(html).toContain('class="appendix-page"');
+    expect(html).toContain('margin: 2.5cm 2.5cm 2.5cm 3.5cm');
   });
 });
