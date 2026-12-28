@@ -1,7 +1,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { BookConfig } from './book-config';
-import { Locale } from './locale';
+import { CopyrightComponent, CoverComponent } from './layout/components';
+import type { ComponentRenderContext, PageGeometry } from './layout/types';
 import { PREDEFINED_THEMES } from './styles';
 import { consoleLogger, ILogger } from './types';
 import { ThemeNotFoundError } from './errors';
@@ -48,6 +49,12 @@ const SCREEN_PREVIEW_CSS = `@media screen {
   .cover-page,
   .copyright-page,
   .toc-page,
+  .dedication-page,
+  .abstract-page,
+  .preface-page,
+  .appendix-page,
+  .epilogue-page,
+  .bibliography-page,
   .book-body {
     background-color: #ffffff;
     box-shadow: 0 2px 12px rgba(20, 20, 18, 0.08);
@@ -130,17 +137,46 @@ export class StyleManager {
 
   /**
    * Get CSS code wrapped in a <style> tag, optionally appending page-size
-   * overrides and screen preview layout rules (Paged.js or reflowable).
+   * overrides, column layout, component scoped CSS, and screen preview rules.
    * @returns string
    */
-  public getStyleBlock(options: { pageSize?: 'A4' | 'A5'; paged?: boolean } = {}): string {
-    const { pageSize = 'A4', paged = true } = options;
+  public getStyleBlock(
+    options: {
+      pageSize?: 'A4' | 'A5';
+      paged?: boolean;
+      geometry?: PageGeometry;
+      scopedCSS?: string[];
+    } = {}
+  ): string {
+    const { pageSize = 'A4', paged = true, geometry, scopedCSS = [] } = options;
     const blocks = [`<style>\n${this.getCSS()}\n</style>`];
 
-    if (pageSize === 'A5') {
+    if (geometry) {
+      const { size, margins, columns } = geometry;
+      const hasCustomMargins =
+        margins.top !== '2cm' ||
+        margins.right !== '2cm' ||
+        margins.bottom !== '2cm' ||
+        margins.left !== '2cm';
+      if (size !== 'A4' || hasCustomMargins) {
+        blocks.push(
+          `<style data-bitig-page-size>\n@page {\n  size: ${size};\n  margin: ${margins.top} ${margins.right} ${margins.bottom} ${margins.left};\n}\n</style>`
+        );
+      }
+      if (columns === 2) {
+        blocks.push(
+          `<style data-bitig-columns>\n.book-body {\n  column-count: 2;\n  column-gap: 1.5rem;\n}\n.book-body h1, .book-body h2 {\n  column-span: all;\n}\n</style>`
+        );
+      }
+    } else if (pageSize === 'A5') {
       blocks.push(
         `<style data-bitig-page-size>\n@page {\n  size: A5;\n  margin: 2cm 2cm 2cm 2cm;\n}\n</style>`
       );
+    }
+
+    const validScopedCss = scopedCSS.filter((css) => css.trim().length > 0);
+    if (validScopedCss.length > 0) {
+      blocks.push(`<style data-bitig-component-styles>\n${validScopedCss.join('\n\n')}\n</style>`);
     }
 
     if (paged) {
@@ -203,16 +239,7 @@ export class StyleManager {
    * @returns string
    */
   public generateCoverPage(config: BookConfig): string {
-    return `
-<div class="cover-page">
-  <h1 class="cover-title">${config.title.toUpperCase()}</h1>
-  ${config.subtitle ? `<h2 class="cover-subtitle">${config.subtitle}</h2>` : ''}
-  <p class="cover-author">${config.author}</p>
-  ${config.description ? `<p class="cover-description">${config.description}</p>` : ''}
-</div>
-
-<div class="page-break"></div>
-`;
+    return new CoverComponent().renderHTML(this.createComponentContext(config));
   }
 
   /**
@@ -221,52 +248,19 @@ export class StyleManager {
    * @returns string
    */
   public generateCopyrightPage(config: BookConfig): string {
-    const title = config.title;
-    const author = config.author;
-    const lang = config.language;
+    return new CopyrightComponent().renderHTML(this.createComponentContext(config));
+  }
 
-    const pageTitle = Locale.get('copyrightPageTitle', lang);
-    const publisherLabel = Locale.get('copyrightPublisherLabel', lang);
-    const publishedLabel = Locale.get('copyrightPublishedLabel', lang);
-    const isbnLabel = Locale.get('copyrightIsbnLabel', lang);
-    const noticeText = Locale.get('copyrightNoticeText', lang);
-
-    const year = new Date().getFullYear();
-    const copyrightStatement = config.copyright || `© ${year} ${author}. ${noticeText}`;
-
-    let publisherBlock = '';
-    if (config.publisher) {
-      publisherBlock = `<p class="copyright-publisher"><strong>${publisherLabel}:</strong> ${config.publisher}</p>`;
-    }
-
-    let publishedBlock = '';
-    if (config.publishDate) {
-      publishedBlock = `<p class="copyright-date"><strong>${publishedLabel}:</strong> ${config.publishDate}</p>`;
-    }
-
-    let isbnBlock = '';
-    if (config.isbn) {
-      isbnBlock = `<p class="copyright-isbn"><strong>${isbnLabel}:</strong> ${config.isbn}</p>`;
-    }
-
-    return `
-<div class="copyright-page">
-  <div class="copyright-header">
-    <h2 class="copyright-page-title">${pageTitle}</h2>
-    <p class="copyright-book-title">${title}</p>
-    ${config.subtitle ? `<p class="copyright-book-subtitle">${config.subtitle}</p>` : ''}
-    <p class="copyright-book-author">${author}</p>
-  </div>
-  
-  <div class="copyright-details">
-    <p class="copyright-statement">${copyrightStatement}</p>
-    ${publisherBlock}
-    ${publishedBlock}
-    ${isbnBlock}
-  </div>
-</div>
-
-<div class="page-break"></div>
-`;
+  private createComponentContext(config: BookConfig): ComponentRenderContext {
+    return {
+      config,
+      sections: [],
+      specialDocs: new Map<string, string>(),
+      language: config.language,
+      geometry: {
+        size: config.pageSize,
+        margins: { top: '2cm', right: '2cm', bottom: '2cm', left: '2cm' }
+      }
+    };
   }
 }

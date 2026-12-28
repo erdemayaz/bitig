@@ -6,13 +6,14 @@ import { z } from 'zod';
 import { BookCompiler } from '../../book-compiler';
 import { BookManager } from '../../book-manager';
 import { CaptureManager } from '../../capture-manager';
+import { LayoutProfileRegistry } from '../../layout';
 import { noopLogger } from '../../types';
 import { IMcpModule } from '../interfaces';
 import { WorkspaceResolver } from '../workspace-resolver';
 import { jsonResult, withToolErrorHandling } from './tool-responses';
 
 /**
- * Registers project-level MCP tools: bitig-init, bitig-build, bitig-capture.
+ * Registers project-level MCP tools: bitig-init, bitig-build, bitig-capture, bitig-layouts.
  */
 export class ProjectTools implements IMcpModule {
   constructor(private readonly workspace: WorkspaceResolver) {}
@@ -21,6 +22,7 @@ export class ProjectTools implements IMcpModule {
     this.registerInit(server);
     this.registerBuild(server);
     this.registerCapture(server);
+    this.registerLayouts(server);
   }
 
   private registerInit(server: McpServer): void {
@@ -35,9 +37,15 @@ export class ProjectTools implements IMcpModule {
         title: z.string().optional().default('Untitled Book'),
         subtitle: z.string().optional(),
         author: z.string().optional().default('Author Name'),
-        language: z.enum(['tr', 'en', 'de', 'es', 'fr']).optional().default('en')
+        language: z.enum(['tr', 'en', 'de', 'es', 'fr']).optional().default('en'),
+        layout: z
+          .string()
+          .optional()
+          .describe(
+            'Optional layout profile ID (e.g. standard-book, novel, academic-article, thesis, minimal).'
+          )
       },
-      ({ targetDir, title, subtitle, author, language }) =>
+      ({ targetDir, title, subtitle, author, language, layout }) =>
         withToolErrorHandling(() => {
           const projectDir = targetDir
             ? this.workspace.resolvePath(targetDir)
@@ -47,13 +55,15 @@ export class ProjectTools implements IMcpModule {
             title,
             subtitle,
             author,
-            language
+            language,
+            layout
           });
 
           return jsonResult({
             initialized: true,
             configPath,
-            assetsDir
+            assetsDir,
+            ...(layout ? { layout } : {})
           });
         })
     );
@@ -66,6 +76,7 @@ export class ProjectTools implements IMcpModule {
       {
         configPath: z.string().optional().describe('Path to book.json (defaults to ./book.json).'),
         theme: z.enum(['serif', 'sans-serif', 'academic']).optional(),
+        layout: z.string().optional().describe('Override the layout profile ID for this build.'),
         outputFilename: z.string().optional(),
         distDir: z.string().optional(),
         pdf: z.boolean().optional(),
@@ -73,17 +84,27 @@ export class ProjectTools implements IMcpModule {
         paged: z.boolean().optional(),
         pageSize: z.enum(['A4', 'A5']).optional()
       },
-      ({ configPath, theme, outputFilename, distDir, pdf, epub, paged, pageSize }) =>
+      ({ configPath, theme, layout, outputFilename, distDir, pdf, epub, paged, pageSize }) =>
         withToolErrorHandling(async () => {
           const { config } = this.workspace.loadConfig(configPath);
 
-          if (theme) config.theme = theme;
+          if (theme) {
+            config.theme = theme;
+            config.explicitTheme = theme;
+          }
+          if (layout) {
+            config.layout = layout;
+            config.validate();
+          }
           if (outputFilename) config.outputFilename = outputFilename;
           if (distDir) config.distDir = this.workspace.resolvePath(distDir);
           if (pdf !== undefined) config.pdf = pdf;
           if (epub !== undefined) config.epub = epub;
           if (paged !== undefined) config.paged = paged;
-          if (pageSize) config.pageSize = pageSize;
+          if (pageSize) {
+            config.pageSize = pageSize;
+            config.explicitPageSize = pageSize;
+          }
 
           const compiler = new BookCompiler(config, noopLogger);
           compiler.scanAndLoad();
@@ -96,6 +117,28 @@ export class ProjectTools implements IMcpModule {
             pdf: config.pdf,
             epub: config.epub
           });
+        })
+    );
+  }
+
+  private registerLayouts(server: McpServer): void {
+    server.tool(
+      'bitig-layouts',
+      'Lists all built-in layout profiles, their page geometry, default theme, and component pipeline.',
+      {},
+      () =>
+        withToolErrorHandling(() => {
+          const registry = new LayoutProfileRegistry();
+          const profiles = registry.list().map((profile) => ({
+            id: profile.id,
+            name: profile.name,
+            description: profile.description,
+            defaultTheme: profile.defaultTheme,
+            geometry: profile.geometry,
+            components: profile.components.map((slot) => slot.type)
+          }));
+
+          return jsonResult({ profiles });
         })
     );
   }

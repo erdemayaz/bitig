@@ -1,3 +1,5 @@
+import type { ComponentSlotConfig, PageGeometryOverride } from './layout/types';
+
 export interface CitationRule {
   term: string;
   replacement: string;
@@ -37,6 +39,9 @@ export interface BookConfigData {
   publishDate?: string;
   copyright?: string;
   sectionHeaderStyle?: 'combined' | 'split' | 'title-only' | 'hidden';
+  layout?: string;
+  page?: PageGeometryOverride;
+  components?: ComponentSlotConfig[];
 }
 
 export interface SpecialFiles {

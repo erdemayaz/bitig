@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { BOOK_COMPONENT_TYPES, ComponentSlotConfig, PageGeometryOverride } from './layout/types';
 import { BookConfigData, CitationRule, CitationCompiledRule, SectionTitles } from './types';
 import { ConfigInvalidError, ConfigNotFoundError } from './errors';
 
@@ -25,6 +26,11 @@ export class BookConfig {
   public publishDate: string;
   public copyright: string;
   public sectionHeaderStyle: 'combined' | 'split' | 'title-only' | 'hidden';
+  public layout?: string;
+  public page?: PageGeometryOverride;
+  public components?: ComponentSlotConfig[];
+  public explicitTheme?: string;
+  public explicitPageSize?: 'A4' | 'A5';
   public rawConfig: BookConfigData;
 
   constructor(configData: Partial<BookConfigData> = {}) {
@@ -52,6 +58,16 @@ export class BookConfig {
     this.publishDate = configData.publishDate || '';
     this.copyright = configData.copyright || '';
     this.sectionHeaderStyle = configData.sectionHeaderStyle || 'combined';
+    this.layout = configData.layout;
+    this.page = configData.page;
+    this.components = configData.components;
+    this.explicitTheme = configData.theme;
+    this.explicitPageSize =
+      typeof configData.pageSize === 'string' && configData.pageSize.toUpperCase() === 'A5'
+        ? 'A5'
+        : configData.pageSize !== undefined
+          ? 'A4'
+          : undefined;
 
     this.rawConfig = {
       title: this.title,
@@ -156,7 +172,45 @@ export class BookConfig {
         'Config Error: "sectionHeaderStyle" must be one of: combined, split, title-only, hidden.'
       );
     }
+    this.validateLayoutOptions();
     return true;
+  }
+
+  private validateLayoutOptions(): void {
+    if (this.layout !== undefined && (typeof this.layout !== 'string' || !this.layout.trim())) {
+      throw new ConfigInvalidError('Config Error: "layout" must be a non-empty string.');
+    }
+    if (this.page !== undefined) {
+      if (typeof this.page !== 'object' || this.page === null || Array.isArray(this.page)) {
+        throw new ConfigInvalidError('Config Error: "page" must be an object.');
+      }
+      if (this.page.size !== undefined && !['A4', 'A5', 'Letter'].includes(this.page.size)) {
+        throw new ConfigInvalidError('Config Error: "page.size" must be one of: A4, A5, Letter.');
+      }
+      if (this.page.columns !== undefined && this.page.columns !== 1 && this.page.columns !== 2) {
+        throw new ConfigInvalidError('Config Error: "page.columns" must be 1 or 2.');
+      }
+      if (
+        this.page.pageNumbering !== undefined &&
+        !['decimal', 'roman', 'none'].includes(this.page.pageNumbering)
+      ) {
+        throw new ConfigInvalidError(
+          'Config Error: "page.pageNumbering" must be one of: decimal, roman, none.'
+        );
+      }
+    }
+    if (this.components !== undefined) {
+      if (!Array.isArray(this.components)) {
+        throw new ConfigInvalidError('Config Error: "components" must be an array.');
+      }
+      for (const slot of this.components) {
+        if (!slot || typeof slot !== 'object' || !BOOK_COMPONENT_TYPES.includes(slot.type)) {
+          throw new ConfigInvalidError(
+            `Config Error: each component slot must have a valid "type" (${BOOK_COMPONENT_TYPES.join(', ')}).`
+          );
+        }
+      }
+    }
   }
 
   /**
