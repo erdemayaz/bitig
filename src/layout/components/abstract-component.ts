@@ -32,9 +32,17 @@ export class AbstractComponent extends MarkdownDocComponent<AbstractComponentOpt
 
   public override getScopedCSS(ctx: ComponentRenderContext): string {
     if (ctx.geometry.columns === 2) {
-      return `.abstract-page { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.12); }\n.abstract-keywords { font-size: 0.9em; margin-top: 0.5rem; }`;
+      return [
+        `.abstract-page { margin-bottom: 1.5rem; padding: 0.9rem 1.15rem; background: rgba(0,0,0,0.025); border-left: 3px solid rgba(0,0,0,0.22); }`,
+        `.abstract-page h1, .abstract-page h2 { font-size: 1.15rem; margin-top: 0; margin-bottom: 0.5rem; }`,
+        `.abstract-keywords { font-size: 0.9em; margin-top: 0.6rem; font-style: italic; }`
+      ].join('\n');
     }
-    return `.abstract-keywords { font-size: 0.9em; margin-top: 0.75rem; }`;
+    return [
+      `.abstract-page { margin-top: 1.5rem; }`,
+      `.abstract-page h1, .abstract-page h2 { text-align: center; margin-bottom: 1.25rem; }`,
+      `.abstract-keywords { font-size: 0.9em; margin-top: 1rem; font-style: italic; }`
+    ].join('\n');
   }
 
   public override hasPageBreakAfter(): boolean {

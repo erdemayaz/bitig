@@ -1,4 +1,4 @@
-import type { BookComponentType } from '../types';
+import type { BookComponentType, ComponentRenderContext } from '../types';
 import { MarkdownDocComponent, type MarkdownDocComponentOptions } from './markdown-doc-component';
 
 export type AppendixComponentOptions = MarkdownDocComponentOptions;
@@ -11,4 +11,12 @@ export class AppendixComponent extends MarkdownDocComponent<AppendixComponentOpt
   protected readonly docKey = 'appendix';
   protected readonly defaultApplyCitations = false;
   protected readonly containerClass = 'appendix-page';
+
+  public override getScopedCSS(_ctx?: ComponentRenderContext): string {
+    return [
+      `.appendix-page { line-height: 1.65; }`,
+      `.appendix-page table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.92em; }`,
+      `.appendix-page th, .appendix-page td { border: 1px solid rgba(0,0,0,0.16); padding: 0.45rem 0.65rem; text-align: left; }`
+    ].join('\n');
+  }
 }

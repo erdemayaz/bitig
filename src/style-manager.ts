@@ -49,6 +49,12 @@ const SCREEN_PREVIEW_CSS = `@media screen {
   .cover-page,
   .copyright-page,
   .toc-page,
+  .dedication-page,
+  .abstract-page,
+  .preface-page,
+  .appendix-page,
+  .epilogue-page,
+  .bibliography-page,
   .book-body {
     background-color: #ffffff;
     box-shadow: 0 2px 12px rgba(20, 20, 18, 0.08);

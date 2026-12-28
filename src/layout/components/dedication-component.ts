@@ -34,7 +34,8 @@ export class DedicationComponent extends BookComponent<DedicationComponentOption
 
   public override getScopedCSS(_ctx?: ComponentRenderContext): string {
     return [
-      `.dedication-page { margin: 30% auto 0 auto; font-style: italic; max-width: 75%; }`,
+      `@page dedication-page-layout { @bottom-center { content: none; } @top-center { content: none; } }`,
+      `.dedication-page { page: dedication-page-layout; margin: 32% auto 0 auto; font-style: italic; max-width: 72%; line-height: 1.8; }`,
       `.dedication-right { text-align: right; }`,
       `.dedication-center { text-align: center; }`,
       `.dedication-left { text-align: left; }`

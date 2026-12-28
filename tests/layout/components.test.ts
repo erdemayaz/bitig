@@ -245,5 +245,16 @@ describe('Concrete BookComponents (Phase 2)', () => {
     const dedicationInline = new DedicationComponent({ text: 'For Ada' });
     expect(dedicationInline.canRender(createContext(config))).toBe(true);
     expect(dedicationInline.renderHTML(createContext(config))).toContain('For Ada');
+    expect(dedicationInline.getScopedCSS(ctx)).toContain('dedication-page-layout');
+
+    expect(abstractComp.getScopedCSS(ctx)).toContain('.abstract-page');
+    expect(preface.getScopedCSS(ctx)).toContain('.preface-page');
+    expect(appendix.getScopedCSS(ctx)).toContain('.appendix-page table');
+    expect(new EpilogueComponent().getScopedCSS(ctx)).toContain('.epilogue-page::after');
+
+    const bibDefault = new BibliographyComponent();
+    expect(bibDefault.getScopedCSS(ctx)).toContain('text-indent: -2em');
+    const bibPlain = new BibliographyComponent({ hangingIndent: false });
+    expect(bibPlain.getScopedCSS(ctx)).not.toContain('text-indent: -2em');
   });
 });
