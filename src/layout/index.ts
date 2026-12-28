@@ -1,5 +1,13 @@
 export { BookComponent, type IBookComponent } from './book-component';
 export {
+  BookComponentFactory,
+  type BookComponentCreator,
+  type IBookComponentFactory
+} from './book-component.factory';
+export { LayoutProfileRegistry, type ILayoutProfileRegistry } from './layout-profile.registry';
+export { LayoutResolver, type ResolvedLayout } from './layout-resolver';
+export { BUILTIN_LAYOUT_PROFILES, DEFAULT_LAYOUT_PROFILE_ID } from './profiles';
+export {
   BibliographyComponent,
   ContentComponent,
   CopyrightComponent,

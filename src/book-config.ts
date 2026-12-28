@@ -29,6 +29,8 @@ export class BookConfig {
   public layout?: string;
   public page?: PageGeometryOverride;
   public components?: ComponentSlotConfig[];
+  public readonly explicitTheme?: string;
+  public readonly explicitPageSize?: 'A4' | 'A5';
   public rawConfig: BookConfigData;
 
   constructor(configData: Partial<BookConfigData> = {}) {
@@ -59,6 +61,13 @@ export class BookConfig {
     this.layout = configData.layout;
     this.page = configData.page;
     this.components = configData.components;
+    this.explicitTheme = configData.theme;
+    this.explicitPageSize =
+      typeof configData.pageSize === 'string' && configData.pageSize.toUpperCase() === 'A5'
+        ? 'A5'
+        : configData.pageSize !== undefined
+          ? 'A4'
+          : undefined;
 
     this.rawConfig = {
       title: this.title,

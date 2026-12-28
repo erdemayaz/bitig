@@ -49,7 +49,12 @@ export type { DiagnosticResult, QualityGuidelines } from './diagnostics-manager'
 export { DevServer } from './dev-server';
 export {
   BookComponent,
+  BookComponentFactory,
+  BUILTIN_LAYOUT_PROFILES,
   BOOK_COMPONENT_TYPES,
+  DEFAULT_LAYOUT_PROFILE_ID,
+  LayoutProfileRegistry,
+  LayoutResolver,
   BibliographyComponent,
   ContentComponent,
   CopyrightComponent,
@@ -57,6 +62,10 @@ export {
   EpilogueComponent,
   MarkdownDocComponent,
   TocComponent,
+  type BookComponentCreator,
+  type IBookComponentFactory,
+  type ILayoutProfileRegistry,
+  type ResolvedLayout,
   type BibliographyComponentOptions,
   type ContentComponentOptions,
   type CopyrightComponentOptions,
