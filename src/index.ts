@@ -47,3 +47,17 @@ export { MemoryManager } from './memory-manager';
 export { DiagnosticsManager } from './diagnostics-manager';
 export type { DiagnosticResult, QualityGuidelines } from './diagnostics-manager';
 export { DevServer } from './dev-server';
+export {
+  BookComponent,
+  BOOK_COMPONENT_TYPES,
+  type IBookComponent,
+  type BookComponentType,
+  type ComponentRenderContext,
+  type ComponentSlotConfig,
+  type LayoutProfile,
+  type PageGeometry,
+  type PageGeometryOverride,
+  type PageMargins,
+  type PageNumberingStyle,
+  type PageSize
+} from './layout';
