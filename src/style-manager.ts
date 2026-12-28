@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { BookConfig } from './book-config';
 import { CopyrightComponent, CoverComponent } from './layout/components';
-import type { ComponentRenderContext } from './layout/types';
+import type { ComponentRenderContext, PageGeometry } from './layout/types';
 import { PREDEFINED_THEMES } from './styles';
 import { consoleLogger, ILogger } from './types';
 import { ThemeNotFoundError } from './errors';
@@ -131,17 +131,46 @@ export class StyleManager {
 
   /**
    * Get CSS code wrapped in a <style> tag, optionally appending page-size
-   * overrides and screen preview layout rules (Paged.js or reflowable).
+   * overrides, column layout, component scoped CSS, and screen preview rules.
    * @returns string
    */
-  public getStyleBlock(options: { pageSize?: 'A4' | 'A5'; paged?: boolean } = {}): string {
-    const { pageSize = 'A4', paged = true } = options;
+  public getStyleBlock(
+    options: {
+      pageSize?: 'A4' | 'A5';
+      paged?: boolean;
+      geometry?: PageGeometry;
+      scopedCSS?: string[];
+    } = {}
+  ): string {
+    const { pageSize = 'A4', paged = true, geometry, scopedCSS = [] } = options;
     const blocks = [`<style>\n${this.getCSS()}\n</style>`];
 
-    if (pageSize === 'A5') {
+    if (geometry) {
+      const { size, margins, columns } = geometry;
+      const hasCustomMargins =
+        margins.top !== '2cm' ||
+        margins.right !== '2cm' ||
+        margins.bottom !== '2cm' ||
+        margins.left !== '2cm';
+      if (size !== 'A4' || hasCustomMargins) {
+        blocks.push(
+          `<style data-bitig-page-size>\n@page {\n  size: ${size};\n  margin: ${margins.top} ${margins.right} ${margins.bottom} ${margins.left};\n}\n</style>`
+        );
+      }
+      if (columns === 2) {
+        blocks.push(
+          `<style data-bitig-columns>\n.book-body {\n  column-count: 2;\n  column-gap: 1.5rem;\n}\n.book-body h1, .book-body h2 {\n  column-span: all;\n}\n</style>`
+        );
+      }
+    } else if (pageSize === 'A5') {
       blocks.push(
         `<style data-bitig-page-size>\n@page {\n  size: A5;\n  margin: 2cm 2cm 2cm 2cm;\n}\n</style>`
       );
+    }
+
+    const validScopedCss = scopedCSS.filter((css) => css.trim().length > 0);
+    if (validScopedCss.length > 0) {
+      blocks.push(`<style data-bitig-component-styles>\n${validScopedCss.join('\n\n')}\n</style>`);
     }
 
     if (paged) {

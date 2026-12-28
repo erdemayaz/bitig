@@ -4,12 +4,11 @@ import * as path from 'path';
 import { BookConfig } from './book-config';
 import { Chapter } from './chapter';
 import { Section } from './section';
-import { TextProcessor } from './text-processor';
-import { TOCGenerator } from './toc-generator';
 import { StyleManager, PAGED_SCREEN_CSS } from './style-manager';
 import { AgentMetadataGenerator } from './agent-metadata-generator';
 import { PdfCompiler } from './pdf-compiler';
 import { EpubCompiler } from './epub-compiler';
+import { LayoutResolver, type ComponentRenderContext } from './layout';
 import { consoleLogger, ILogger, SpecialFiles } from './types';
 import { Locale } from './locale';
 import { AssetsNotFoundError, ConfigInvalidError, NotInitializedError } from './errors';
@@ -18,17 +17,25 @@ import { getPagedPolyfillScript } from './paged-loader';
 export class BookCompiler {
   public config: BookConfig;
   public sections: Section[];
+  public specialDocs: Map<string, string>;
   public styleManager: StyleManager;
   public metadataGenerator: AgentMetadataGenerator | null;
   private readonly logger: ILogger;
+  private readonly layoutResolver: LayoutResolver;
 
-  constructor(config: BookConfig, logger: ILogger = consoleLogger) {
+  constructor(
+    config: BookConfig,
+    logger: ILogger = consoleLogger,
+    layoutResolver: LayoutResolver = new LayoutResolver()
+  ) {
     if (!(config instanceof BookConfig)) {
       throw new ConfigInvalidError('BookCompiler: "config" must be an instance of BookConfig.');
     }
     this.config = config;
     this.sections = [];
+    this.specialDocs = new Map<string, string>();
     this.logger = logger;
+    this.layoutResolver = layoutResolver;
 
     this.styleManager = new StyleManager(this.logger);
     if (this.config.customThemePath) {
@@ -49,6 +56,7 @@ export class BookCompiler {
     }
 
     this.sections = [];
+    this.specialDocs = new Map<string, string>();
     const mdFiles = this._getMarkdownFiles(this.config.assetsDir);
 
     const specialFiles: SpecialFiles = {
@@ -88,6 +96,12 @@ export class BookCompiler {
       const chapter = new Chapter(filePath, this.config.assetsDir, specialFiles);
       chapter.load();
 
+      if (chapter.sectionNum === 998) {
+        this.specialDocs.set('epilogue', chapter.rawContent);
+      } else if (chapter.sectionNum === 999) {
+        this.specialDocs.set('bibliography', chapter.rawContent);
+      }
+
       let section = this.sections.find((s) => s.sectionNum === chapter.sectionNum);
       if (!section) {
         let sectionTitle = this.config.sectionTitles[String(chapter.sectionNum)];
@@ -116,92 +130,52 @@ export class BookCompiler {
    * @returns { markdown: string, html: string }
    */
   public compile(): { markdown: string; html: string } {
-    // 1. Sort sections
+    // 1. Sort sections and chapters
     this.sections.sort((a, b) => a.sectionNum - b.sectionNum);
-
-    // 2. Sort chapters inside sections
     this.sections.forEach((section) => section.sortChapters());
 
-    // 3. Generate Table of Contents
-    const tocHtml = TOCGenerator.generateHTML(this.sections, this.config.language);
+    // 2. Resolve layout profile, theme, geometry, and component pipeline
+    const resolvedLayout = this.layoutResolver.resolve(this.config);
+    if (!this.config.customThemePath) {
+      this.styleManager.usePredefinedTheme(resolvedLayout.theme);
+    }
 
-    // 4. Assemble contents
-    let markdownContent = '';
-    let currentSectionNum: number | null = null;
+    // 3. Build render context (including fallback specialDocs from manually added sections 998/999)
+    const effectiveSpecialDocs = this.buildEffectiveSpecialDocs();
+    const ctx: ComponentRenderContext = {
+      config: this.config,
+      sections: this.sections,
+      specialDocs: effectiveSpecialDocs,
+      language: this.config.language,
+      geometry: resolvedLayout.geometry
+    };
 
-    // We'll iterate through sections and chapters to build the book
-    const citationRules = this.config.getCitationRules();
-
-    this.sections.forEach((section, sIndex) => {
-      // Add section heading
-      if (section.sectionNum !== currentSectionNum) {
-        currentSectionNum = section.sectionNum;
-        // Don't output Section H1 for section 0 (usually Preface / introduction)
-        if (section.sectionNum > 0) {
-          const style = this.config.sectionHeaderStyle;
-          if (style === 'split') {
-            const isSpecial = section.sectionNum >= 998;
-            if (isSpecial) {
-              markdownContent += `\n\n<div class="section-header" id="section-header-${section.sectionNum}">\n  <h1 class="section-title">${section.title}</h1>\n</div>\n\n`;
-            } else {
-              const sectionLabel = Locale.get('sectionLabel', this.config.language, {
-                num: section.sectionNum
-              });
-              markdownContent += `\n\n<div class="section-header" id="section-header-${section.sectionNum}">\n  <div class="section-number">${sectionLabel}</div>\n  <h1 class="section-title">${section.title}</h1>\n</div>\n\n`;
-            }
-          } else if (style === 'title-only') {
-            markdownContent += `\n\n# ${section.title}\n\n`;
-          } else if (style === 'hidden') {
-            const sectionSlug = TextProcessor.slugify(section.title);
-            markdownContent += `\n\n<div id="${sectionSlug}"></div>\n\n`;
-          } else {
-            // 'combined' (default)
-            markdownContent += `\n\n# ${section.title}\n\n`;
-          }
-        }
-      }
-
-      section.chapters.forEach((chapter, cIndex) => {
-        // Shift headers
-        let shifted = TextProcessor.shiftHeaders(chapter.rawContent);
-
-        // Apply citations if not the bibliography file
-        const isBibliography = chapter.sectionNum === 999;
-        if (!isBibliography) {
-          shifted = TextProcessor.applyCitations(shifted, citationRules);
-        }
-
-        markdownContent += `<div class="chapter-container" id="chapter-${chapter.sectionNum}-${chapter.chapterNum}" data-coords="${chapter.sectionNum}.${chapter.chapterNum}">\n\n${shifted}\n\n</div>\n\n`;
-
-        // Add page break if not the last chapter in the section
-        if (cIndex < section.chapters.length - 1) {
-          markdownContent += `<div class="page-break"></div>\n\n`;
-        }
-      });
-
-      // Add page break between sections
-      if (sIndex < this.sections.length - 1) {
-        markdownContent += `<div class="page-break"></div>\n\n`;
-      }
-    });
+    // 4. Execute active components
+    const activeComponents = resolvedLayout.components.filter((component) =>
+      component.canRender(ctx)
+    );
+    const bodyHtmlParts = activeComponents
+      .map((component) => component.renderHTML(ctx))
+      .filter((part) => part.trim().length > 0);
+    const markdownContent = activeComponents
+      .map((component) => component.renderMarkdown(ctx))
+      .filter((part) => part.trim().length > 0)
+      .join('\n\n');
+    const scopedCSS = activeComponents
+      .map((component) => component.getScopedCSS(ctx))
+      .filter((css) => css.trim().length > 0);
 
     // 5. Build HTML wrap for browser/PDF output
     const isPaged = this.config.paged !== false;
     const styleBlock = this.styleManager.getStyleBlock({
-      pageSize: this.config.pageSize,
-      paged: isPaged
+      pageSize: resolvedLayout.geometry.size === 'A5' ? 'A5' : 'A4',
+      paged: isPaged,
+      geometry: resolvedLayout.geometry,
+      scopedCSS
     });
     const pagedHeadScripts = isPaged
       ? `  <script>\n    window.PagedConfig = { auto: false };\n  </script>\n  <script data-bitig-paged-polyfill>${getPagedPolyfillScript()}</script>\n`
       : '';
-    const coverHtml = this.styleManager.generateCoverPage(this.config);
-
-    let copyrightHtml = '';
-    const hasCopyrightInfo =
-      this.config.isbn || this.config.publisher || this.config.publishDate || this.config.copyright;
-    if (hasCopyrightInfo) {
-      copyrightHtml = this.styleManager.generateCopyrightPage(this.config);
-    }
 
     let metaTags = '';
     if (this.config.author) {
@@ -222,9 +196,6 @@ export class BookCompiler {
     if (this.config.copyright) {
       metaTags += `  <meta name="dcterms.rights" content="${this.config.copyright}">\n`;
     }
-
-    // Parse markdown body to HTML using marked with math protection
-    const bodyHtml = TextProcessor.parseMarkdownWithMathProtection(markdownContent);
 
     const fullHtml = `<!DOCTYPE html>
 <html lang="${this.config.language}">
@@ -300,12 +271,7 @@ ${pagedHeadScripts}  <script>
 ${metaTags}  ${styleBlock}
 </head>
 <body>
-  ${coverHtml}
-  ${copyrightHtml}
-  ${tocHtml}
-  <div class="book-body">
-    ${bodyHtml}
-  </div>
+${bodyHtmlParts.join('\n')}
 </body>
 </html>
 `;
@@ -382,6 +348,26 @@ ${metaTags}  ${styleBlock}
       this.logger.info(epubMsg);
       await epubCompiler.compileToEpub(epubOutputPath);
     }
+  }
+
+  private buildEffectiveSpecialDocs(): Map<string, string> {
+    const merged = new Map<string, string>(this.specialDocs);
+
+    if (!merged.has('epilogue')) {
+      const epilogueSec = this.sections.find((s) => s.sectionNum === 998);
+      if (epilogueSec && epilogueSec.chapters.length > 0) {
+        merged.set('epilogue', epilogueSec.chapters.map((c) => c.rawContent).join('\n\n'));
+      }
+    }
+
+    if (!merged.has('bibliography')) {
+      const bibSec = this.sections.find((s) => s.sectionNum === 999);
+      if (bibSec && bibSec.chapters.length > 0) {
+        merged.set('bibliography', bibSec.chapters.map((c) => c.rawContent).join('\n\n'));
+      }
+    }
+
+    return merged;
   }
 
   /**

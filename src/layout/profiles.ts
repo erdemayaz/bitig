@@ -18,9 +18,7 @@ export const BUILTIN_LAYOUT_PROFILES: readonly LayoutProfile[] = [
       { type: 'cover' },
       { type: 'copyright' },
       { type: 'toc' },
-      { type: 'content', options: { chapterBreak: 'always' } },
-      { type: 'epilogue' },
-      { type: 'bibliography' }
+      { type: 'content', options: { chapterBreak: 'always' } }
     ]
   },
   {
@@ -38,7 +36,14 @@ export const BUILTIN_LAYOUT_PROFILES: readonly LayoutProfile[] = [
       { type: 'cover' },
       { type: 'copyright' },
       { type: 'toc' },
-      { type: 'content', options: { sectionHeaderStyle: 'title-only', chapterBreak: 'always' } },
+      {
+        type: 'content',
+        options: {
+          sectionHeaderStyle: 'title-only',
+          chapterBreak: 'always',
+          excludeSpecialSections: true
+        }
+      },
       { type: 'epilogue' }
     ]
   },
@@ -55,7 +60,7 @@ export const BUILTIN_LAYOUT_PROFILES: readonly LayoutProfile[] = [
     },
     components: [
       { type: 'cover', options: { uppercaseTitle: false } },
-      { type: 'content', options: { chapterBreak: 'none' } },
+      { type: 'content', options: { chapterBreak: 'none', excludeSpecialSections: true } },
       { type: 'bibliography' }
     ]
   },
@@ -74,7 +79,7 @@ export const BUILTIN_LAYOUT_PROFILES: readonly LayoutProfile[] = [
       { type: 'cover' },
       { type: 'copyright' },
       { type: 'toc' },
-      { type: 'content', options: { chapterBreak: 'section-only' } },
+      { type: 'content', options: { chapterBreak: 'section-only', excludeSpecialSections: true } },
       { type: 'bibliography' },
       { type: 'epilogue' }
     ]

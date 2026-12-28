@@ -87,9 +87,7 @@ describe('LayoutProfileRegistry, BookComponentFactory & LayoutResolver (Phase 3)
       'cover',
       'copyright',
       'toc',
-      'content',
-      'epilogue',
-      'bibliography'
+      'content'
     ]);
   });
 

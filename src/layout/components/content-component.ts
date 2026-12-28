@@ -1,4 +1,5 @@
 import { Locale } from '../../locale';
+import type { Section } from '../../section';
 import { TextProcessor } from '../../text-processor';
 import { BookComponent } from '../book-component';
 import type { BookComponentType, ComponentRenderContext } from '../types';
@@ -7,6 +8,7 @@ export interface ContentComponentOptions extends Record<string, unknown> {
   sectionHeaderStyle?: 'combined' | 'split' | 'title-only' | 'hidden';
   chapterBreak?: 'always' | 'section-only' | 'none';
   applyCitations?: boolean;
+  excludeSpecialSections?: boolean;
 }
 
 /**
@@ -16,7 +18,7 @@ export class ContentComponent extends BookComponent<ContentComponentOptions> {
   public readonly type: BookComponentType = 'content';
 
   public override canRender(ctx: ComponentRenderContext): boolean {
-    return Array.isArray(ctx.sections) && ctx.sections.length > 0;
+    return this.getTargetSections(ctx).length > 0;
   }
 
   public renderMarkdown(ctx: ComponentRenderContext): string {
@@ -24,11 +26,12 @@ export class ContentComponent extends BookComponent<ContentComponentOptions> {
     const chapterBreak = this.options.chapterBreak ?? 'always';
     const shouldApplyCitations = this.options.applyCitations !== false;
     const citationRules = shouldApplyCitations ? ctx.config.getCitationRules() : [];
+    const targetSections = this.getTargetSections(ctx);
 
     let markdownContent = '';
     let currentSectionNum: number | null = null;
 
-    ctx.sections.forEach((section, sIndex) => {
+    targetSections.forEach((section, sIndex) => {
       if (section.sectionNum !== currentSectionNum) {
         currentSectionNum = section.sectionNum;
         if (section.sectionNum > 0) {
@@ -56,12 +59,20 @@ export class ContentComponent extends BookComponent<ContentComponentOptions> {
         }
       });
 
-      if (chapterBreak !== 'none' && sIndex < ctx.sections.length - 1) {
+      if (chapterBreak !== 'none' && sIndex < targetSections.length - 1) {
         markdownContent += `<div class="page-break"></div>\n\n`;
       }
     });
 
     return markdownContent;
+  }
+
+  private getTargetSections(ctx: ComponentRenderContext): readonly Section[] {
+    if (!Array.isArray(ctx.sections)) return [];
+    if (this.options.excludeSpecialSections) {
+      return ctx.sections.filter((s) => s.sectionNum < 998);
+    }
+    return ctx.sections;
   }
 
   public renderHTML(ctx: ComponentRenderContext): string {
