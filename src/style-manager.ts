@@ -1,7 +1,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { BookConfig } from './book-config';
-import { Locale } from './locale';
+import { CopyrightComponent, CoverComponent } from './layout/components';
+import type { ComponentRenderContext } from './layout/types';
 import { PREDEFINED_THEMES } from './styles';
 import { consoleLogger, ILogger } from './types';
 import { ThemeNotFoundError } from './errors';
@@ -203,16 +204,7 @@ export class StyleManager {
    * @returns string
    */
   public generateCoverPage(config: BookConfig): string {
-    return `
-<div class="cover-page">
-  <h1 class="cover-title">${config.title.toUpperCase()}</h1>
-  ${config.subtitle ? `<h2 class="cover-subtitle">${config.subtitle}</h2>` : ''}
-  <p class="cover-author">${config.author}</p>
-  ${config.description ? `<p class="cover-description">${config.description}</p>` : ''}
-</div>
-
-<div class="page-break"></div>
-`;
+    return new CoverComponent().renderHTML(this.createComponentContext(config));
   }
 
   /**
@@ -221,52 +213,19 @@ export class StyleManager {
    * @returns string
    */
   public generateCopyrightPage(config: BookConfig): string {
-    const title = config.title;
-    const author = config.author;
-    const lang = config.language;
+    return new CopyrightComponent().renderHTML(this.createComponentContext(config));
+  }
 
-    const pageTitle = Locale.get('copyrightPageTitle', lang);
-    const publisherLabel = Locale.get('copyrightPublisherLabel', lang);
-    const publishedLabel = Locale.get('copyrightPublishedLabel', lang);
-    const isbnLabel = Locale.get('copyrightIsbnLabel', lang);
-    const noticeText = Locale.get('copyrightNoticeText', lang);
-
-    const year = new Date().getFullYear();
-    const copyrightStatement = config.copyright || `© ${year} ${author}. ${noticeText}`;
-
-    let publisherBlock = '';
-    if (config.publisher) {
-      publisherBlock = `<p class="copyright-publisher"><strong>${publisherLabel}:</strong> ${config.publisher}</p>`;
-    }
-
-    let publishedBlock = '';
-    if (config.publishDate) {
-      publishedBlock = `<p class="copyright-date"><strong>${publishedLabel}:</strong> ${config.publishDate}</p>`;
-    }
-
-    let isbnBlock = '';
-    if (config.isbn) {
-      isbnBlock = `<p class="copyright-isbn"><strong>${isbnLabel}:</strong> ${config.isbn}</p>`;
-    }
-
-    return `
-<div class="copyright-page">
-  <div class="copyright-header">
-    <h2 class="copyright-page-title">${pageTitle}</h2>
-    <p class="copyright-book-title">${title}</p>
-    ${config.subtitle ? `<p class="copyright-book-subtitle">${config.subtitle}</p>` : ''}
-    <p class="copyright-book-author">${author}</p>
-  </div>
-  
-  <div class="copyright-details">
-    <p class="copyright-statement">${copyrightStatement}</p>
-    ${publisherBlock}
-    ${publishedBlock}
-    ${isbnBlock}
-  </div>
-</div>
-
-<div class="page-break"></div>
-`;
+  private createComponentContext(config: BookConfig): ComponentRenderContext {
+    return {
+      config,
+      sections: [],
+      specialDocs: new Map<string, string>(),
+      language: config.language,
+      geometry: {
+        size: config.pageSize,
+        margins: { top: '2cm', right: '2cm', bottom: '2cm', left: '2cm' }
+      }
+    };
   }
 }
