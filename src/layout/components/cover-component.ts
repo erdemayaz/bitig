@@ -45,11 +45,17 @@ export class CoverComponent extends BookComponent<CoverComponentOptions> {
 
   public override getScopedCSS(_ctx?: ComponentRenderContext): string {
     const variant = this.options.variant ?? 'full-page';
+    const baseAlignmentCss = [
+      `.cover-page.cover-align-left { text-align: left; align-items: flex-start; }`,
+      `.cover-page.cover-align-center { text-align: center; align-items: center; }`,
+      `.academic-header.cover-align-left { text-align: left; }`,
+      `.academic-header.cover-align-center { text-align: center; }`
+    ];
+
     if (variant === 'academic-header') {
       return [
+        ...baseAlignmentCss,
         `.academic-header { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 2px solid rgba(0,0,0,0.2); }`,
-        `.academic-header.cover-align-left { text-align: left; }`,
-        `.academic-header.cover-align-center { text-align: center; }`,
         `.academic-header-title { font-size: 1.8rem; margin: 0 0 0.4rem 0; }`,
         `.academic-header-subtitle { font-size: 1.1rem; font-weight: 400; margin: 0 0 0.5rem 0; opacity: 0.8; }`,
         `.academic-header-meta { font-size: 0.95rem; margin: 0.25rem 0 0 0; }`
@@ -57,12 +63,20 @@ export class CoverComponent extends BookComponent<CoverComponentOptions> {
     }
     if (variant === 'thesis-formal') {
       return [
-        `.thesis-cover { text-align: center; padding-top: 10%; }`,
+        ...baseAlignmentCss,
+        `.thesis-cover { padding-top: 10%; }`,
         `.thesis-institution { font-size: 1.1rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 3rem; }`,
         `.thesis-meta { margin-top: 3rem; font-size: 0.95rem; line-height: 1.6; }`
       ].join('\n');
     }
-    return '';
+    if (variant === 'minimal') {
+      return [
+        ...baseAlignmentCss,
+        `.cover-minimal { justify-content: flex-start; padding-top: 18%; }`,
+        `.cover-minimal .cover-title { font-size: 2rem; letter-spacing: 0; }`
+      ].join('\n');
+    }
+    return this.options.alignment ? baseAlignmentCss.join('\n') : '';
   }
 
   public override hasPageBreakAfter(): boolean {
@@ -71,6 +85,7 @@ export class CoverComponent extends BookComponent<CoverComponentOptions> {
 
   private renderFullPage(ctx: ComponentRenderContext): string {
     const {
+      alignment,
       uppercaseTitle = true,
       showSubtitle = true,
       showAuthor = true,
@@ -78,9 +93,10 @@ export class CoverComponent extends BookComponent<CoverComponentOptions> {
     } = this.options;
 
     const titleText = uppercaseTitle ? ctx.config.title.toUpperCase() : ctx.config.title;
+    const alignClass = alignment ? ` cover-align-${alignment}` : '';
 
     return `
-<div class="cover-page">
+<div class="cover-page${alignClass}">
   <h1 class="cover-title">${titleText}</h1>
   ${showSubtitle && ctx.config.subtitle ? `<h2 class="cover-subtitle">${ctx.config.subtitle}</h2>` : ''}
   ${showAuthor ? `<p class="cover-author">${ctx.config.author}</p>` : ''}
@@ -108,6 +124,7 @@ export class CoverComponent extends BookComponent<CoverComponentOptions> {
 
   private renderThesisFormal(ctx: ComponentRenderContext): string {
     const {
+      alignment = 'center',
       uppercaseTitle = true,
       showSubtitle = true,
       showAuthor = true,
@@ -119,7 +136,7 @@ export class CoverComponent extends BookComponent<CoverComponentOptions> {
     const titleText = uppercaseTitle ? ctx.config.title.toUpperCase() : ctx.config.title;
     const displayDate = date || ctx.config.publishDate;
 
-    return `<div class="cover-page thesis-cover">
+    return `<div class="cover-page thesis-cover cover-align-${alignment}">
   ${institution ? `<p class="thesis-institution">${institution}</p>` : ''}
   <h1 class="cover-title">${titleText}</h1>
   ${showSubtitle && ctx.config.subtitle ? `<h2 class="cover-subtitle">${ctx.config.subtitle}</h2>` : ''}

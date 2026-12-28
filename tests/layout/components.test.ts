@@ -207,7 +207,7 @@ describe('Concrete BookComponents (Phase 2)', () => {
       advisor: 'Prof. Dr. X'
     });
     expect(thesis.hasPageBreakAfter()).toBe(true);
-    expect(thesis.renderHTML(ctx)).toContain('class="cover-page thesis-cover"');
+    expect(thesis.renderHTML(ctx)).toContain('class="cover-page thesis-cover cover-align-center"');
     expect(thesis.renderHTML(ctx)).toContain('Prof. Dr. X');
 
     const minimal = new CoverComponent({ variant: 'minimal', alignment: 'left' });
