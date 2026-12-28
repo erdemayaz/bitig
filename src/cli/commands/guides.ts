@@ -55,10 +55,11 @@ Welcome to Bitig! This guide details the workflow steps to write, refine, and co
 
 1. INITIALIZATION
    Create a new book directory, navigate into it, and run:
-     bitig init
+     bitig init [--layout <profile>]
+   Use 'bitig layouts' to list built-in layout profiles (standard-book, novel, academic-article, thesis, minimal).
    This scaffolds the default structure:
-     - book.json: Main book metadata, outline, citations, and themes.
-     - assets/: Directory containing section folders and markdown chapters.
+     - book.json: Main book metadata, layout profile, outline, citations, and themes.
+     - assets/: Directory containing section folders and markdown chapters (plus abstract.md for academic-article / thesis).
 
 2. STRUCTURE MANAGEMENT
    Manage your book hierarchy using structural CLI commands:
@@ -99,7 +100,7 @@ Welcome to Bitig! This guide details the workflow steps to write, refine, and co
 
 6. COMPILING & PUBLISHING
    Generate your final distribution formats inside the 'dist/' folder:
-     bitig build [--no-pdf] [--epub | --no-epub] [-t <theme>] [-o <name>] [-d <dir>]
+     bitig build [--no-pdf] [--epub | --no-epub] [-t <theme>] [-l <layout>] [--page-size <A4|A5>] [-o <name>] [-d <dir>]
    This compiles:
      - <bookName>.md: Assembled manuscript with shifted headers and applied citation superscripts.
      - <bookName>.html: Print-styled HTML layout.
@@ -130,7 +131,7 @@ Welcome to Bitig! This guide details the workflow steps to write, refine, and co
        Renders a zero-dependency ASCII table scoring report from an AI evaluation JSON output, and logs the report permanently under 'diagnostics/'.
 
 11. MCP SERVER (AI AGENT INTEGRATION)
-   Start the built-in Model Context Protocol (MCP) server (exposes 16 tools, 4 resources, 1 prompt):
+   Start the built-in Model Context Protocol (MCP) server (exposes 17 tools, 4 resources, 1 prompt):
      - Local stdio (default): bitig mcp
      - Streamable HTTP: BITIG_MCP_TOKEN=secret bitig mcp --transport http --host 0.0.0.0 --port 3001 --root /path/to/book
    Security Note: If --token / BITIG_MCP_TOKEN is omitted in HTTP mode, /mcp endpoints accept unauthenticated requests. Always set a token on non-loopback hosts.
@@ -163,6 +164,9 @@ book.json is the central configuration file of your book project. It governs bot
 * language: (Optional) Locale of the book (supported: "en", "tr", "de", "es", "fr"). Note: 'bitig init' generates "en", while BookConfig falls back to "tr" if omitted.
 * sectionTitles: (Optional) Section folder to header title mappings.
 * sectionHeaderStyle: (Optional) "combined" | "split" | "title-only" | "hidden" (default: "combined").
+* layout: (Optional) Predefined layout profile ("standard-book" | "novel" | "academic-article" | "thesis" | "minimal", default: "standard-book").
+* page: (Optional) Page geometry overrides: { size, margins: { top, right, bottom, left }, columns, pageNumbering }.
+* components: (Optional) Ordered component pipeline override: [{ type, enabled?, options? }].
 * citations: (Optional) Rules for auto-replacement of citations.
 * synopses: (Optional) Chapter summaries coordinate map (e.g. {"1.1": "summary"}).
 * isbn, publisher, publishDate, copyright: (Optional) Publishing and legal metadata rendered on the copyright page and embedded in HTML/EPUB metadata.

@@ -72,7 +72,7 @@ This document outlines the planned feature roadmap for the **Bitig** book compil
   - Extend the `bitig check` / `bitig lint` command to scan markdown content for undeclared CSS classes.
   - Cross-check met citation numbers with entries in the bibliography source files to detect broken or missing references.
 
-### 9. Compact Configuration & Predefined Layout Profiles
+### [COMPLETED] 9. Compact Configuration & Predefined Layout Profiles
 
 - **Objective**: Make the configuration structure compact and introduce predefined layout profiles matching different book genres (e.g., novels, scientific papers, textbooks) while keeping the core schema flexible and generic.
 - **Details**:

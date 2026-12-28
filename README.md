@@ -51,6 +51,10 @@ my-book/
 │   ├── section-1/
 │   │   ├── 1.1.md
 │   │   └── 1.2.md
+│   ├── abstract.md                 # Optional abstract (for academic-article / thesis)
+│   ├── preface.md                  # Optional preface/foreword
+│   ├── dedication.md               # Optional dedication page
+│   ├── appendix.md                 # Optional appendix
 │   ├── epilogue.md                 # Optional epilogue (Section 998)
 │   └── bibliography.md             # Optional bibliography (Section 999)
 ├── diagnostics/                    # Saved evaluation logs (diagnostic_1.1.json, etc.)
@@ -74,9 +78,13 @@ Generates compiled outputs inside the `dist/` directory (Markdown, HTML, PDF by 
 - `--pdf` / `--no-pdf`: Enables (default) or skips Puppeteer PDF rendering while still compiling Markdown, HTML, and AI metadata.
 - `--epub` / `--no-epub`: Enables or disables EPUB 3 compilation (disabled by default; `--epub` overrides `epub: false` in `book.json`, `--no-epub` overrides `epub: true`).
 - `-t, --theme <serif|sans-serif|academic>`: Overrides the visual stylesheet.
+- `-l, --layout <profile>`: Overrides the layout profile (`standard-book`, `novel`, `academic-article`, `thesis`, `minimal`).
+- `--page-size <A4|A5>`: Overrides the page size.
 - `-o, --output <name>`: Overrides the compiled markdown output filename (e.g. `book.md`).
 - `-d, --dist <dir>`: Overrides the output distribution directory.
 - `-c, --config <path>`: Points to a custom configuration JSON (defaults to `./book.json`).
+
+> **Tip:** Run `bitig layouts` to inspect all built-in layout profiles, their page geometry, and default component pipelines, or initialize directly with `bitig init --layout <profile>`.
 
 ### 2. Local Preview Server (Hot-Reload)
 
@@ -290,7 +298,7 @@ BITIG_MCP_TOKEN=your-secret-token bitig mcp --transport http --host 0.0.0.0 --po
 
 **Exposed Capabilities:**
 
-- **16 `kebab-case` Tools:** `bitig-init`, `bitig-build`, `bitig-capture` (returns base64 PNG images), `bitig-add-section`, `bitig-add-chapter`, `bitig-move-chapter`, `bitig-delete-chapter`, `bitig-update-metadata`, `bitig-stats`, `bitig-check`, `bitig-search`, `bitig-context`, `bitig-learn`, `bitig-analyze-init`, `bitig-analyze-context`, `bitig-analyze-report`.
+- **17 `kebab-case` Tools:** `bitig-init`, `bitig-build`, `bitig-capture` (returns base64 PNG images), `bitig-layouts` (lists built-in layout profiles), `bitig-add-section`, `bitig-add-chapter`, `bitig-move-chapter`, `bitig-delete-chapter`, `bitig-update-metadata`, `bitig-stats`, `bitig-check`, `bitig-search`, `bitig-context`, `bitig-learn`, `bitig-analyze-init`, `bitig-analyze-context`, `bitig-analyze-report`.
 - **4 Resources:** `bitig://guide`, `bitig://diagnostics-guide`, `bitig://config`, `bitig://memory`.
 - **1 Prompt:** `autonomous-chapter-loop`.
 
@@ -357,7 +365,18 @@ AI agents can execute a complete autonomous loop to draft, visually inspect, sco
 - **`synopses`** (Optional - `Record<string, string>`): Coordinate mapping of custom summaries for chapters (e.g. `"1.1": "Chapter 1.1 synopsis"`).
 - **`isbn`**, **`publisher`**, **`publishDate`**, **`copyright`** (Optional - `string`): Publishing and legal metadata rendered on the copyright page and embedded into HTML/EPUB metadata.
 
-### 2. Styling & Layout Customization
+### 2. Styling, Layout Profiles & Component Composition
+
+#### Layout Profiles (`layout`, `page`, `components`)
+
+- **`layout`** (Optional - `string`): Selects a predefined layout profile (defaults to `"standard-book"`). Built-in profiles:
+  - **`standard-book`**: Classic A4 `serif` layout (`cover` → `copyright` → `toc` → `content`).
+  - **`novel`**: Compact A5 `serif` layout (`cover` → `copyright` → `dedication` → `toc` → `content` with `title-only` headers → `epilogue`).
+  - **`academic-article`**: Two-column A4 `academic` layout (`cover` with `academic-header` → `abstract` → `content` → `bibliography`).
+  - **`thesis`**: Formal A4 `academic` layout with `3.5cm` left binding margin (`cover` with `thesis-formal` → `copyright` → `dedication` → `abstract` → `preface` → `toc` → `content` → `appendix` → `bibliography` → `epilogue`).
+  - **`minimal`**: Content-only A4 `sans-serif` layout (`content`).
+- **`page`** (Optional - `object`): Overrides the profile's page geometry (`size`: `"A4" | "A5" | "Letter"`, `margins`: `{ top, right, bottom, left }`, `columns`: `1 | 2`, `pageNumbering`: `"decimal" | "roman" | "none"`).
+- **`components`** (Optional - `Array<{ type, enabled?, options? }>`): Overrides or reorders the component pipeline. Supported types: `cover`, `copyright`, `dedication`, `abstract`, `preface`, `toc`, `content`, `appendix`, `epilogue`, `bibliography`.
 
 #### Theme Configurations
 
@@ -530,4 +549,38 @@ const { logPath, report, formattedTable } = diagnostics.reportDiagnosticsData(1,
   scores: { AccuracyAndVeracity: 95, ReadabilityAndMechanics: 90 },
   feedback: 'Clear and concise.'
 });
+```
+
+### 4. Extending Layout Profiles & Book Components
+
+```typescript
+import {
+  BookComponent,
+  BookComponentFactory,
+  BookCompiler,
+  BookConfig,
+  LayoutProfileRegistry,
+  LayoutResolver,
+  type BookComponentType
+} from '@erdemayaz/bitig';
+
+class CustomDedication extends BookComponent<{ text?: string }> {
+  public readonly type: BookComponentType = 'dedication';
+  public renderHTML(): string {
+    return `<div class="dedication-page">${this.options.text ?? ''}</div>`;
+  }
+  public renderMarkdown(): string {
+    return this.options.text ?? '';
+  }
+}
+
+const registry = new LayoutProfileRegistry();
+const factory = new BookComponentFactory();
+factory.register('dedication', (opts) => new CustomDedication(opts));
+
+const resolver = new LayoutResolver(registry, factory);
+const config = new BookConfig({ title: 'My Book', layout: 'novel' });
+const compiler = new BookCompiler(config, undefined, resolver);
+compiler.scanAndLoad();
+const { html } = compiler.compile();
 ```
